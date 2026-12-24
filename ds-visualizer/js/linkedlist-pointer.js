@@ -28,21 +28,21 @@ function llPtrInsertHead(nodes, value) {
   const newNode = { id: newId, value };
 
   steps.push(llPtrBase('insertHead', nodes,
-    `เริ่ม insertAtHead(${value})`, [], {},
+    `เริ่ม insertAtHead(${value})`, [17], {},
     { head: nodes[0]?.id || null }));
 
   steps.push(llPtrBase('insertHead', nodes,
-    `Node* newNode = new Node(${value}) — สร้าง Node ใหม่`, [],
+    `Node* newNode = new Node(${value}) — สร้าง Node ใหม่`, [18],
     { [newId]: 'new' }, { head: nodes[0]?.id || null, newNode: newId }, undefined, 'สร้าง Node'));
 
   steps.push(llPtrBase('insertHead', nodes,
-    `newNode->next = head — ชี้ next ของ newNode ไปยัง head เดิม`, [],
+    `newNode->next = head — ชี้ next ของ newNode ไปยัง head เดิม`, [19],
     { [newId]: 'new', ...(nodes[0] ? { [nodes[0].id]: 'target' } : {}) },
     { head: nodes[0]?.id || null, newNode: newId }, undefined, 'โยง next'));
 
   const newArr = [newNode, ...nodes];
   steps.push(llPtrBase('insertHead', newArr,
-    `head = newNode — ย้าย head มาชี้ newNode`, [],
+    `head = newNode — ย้าย head มาชี้ newNode`, [20],
     { [newId]: 'found' }, { head: newId },
     `insertAtHead(${value}) → สำเร็จ  ลิสต์มี ${newArr.length} node`, 'เสร็จสิ้น'));
 
@@ -55,26 +55,26 @@ function llPtrInsertTail(nodes, value) {
   const newNode = { id: newId, value };
 
   steps.push(llPtrBase('insertTail', nodes,
-    `เริ่ม insertAtTail(${value})`, [], {},
+    `เริ่ม insertAtTail(${value})`, [17], {},
     { head: nodes[0]?.id || null }));
 
   steps.push(llPtrBase('insertTail', nodes,
-    `Node* newNode = new Node(${value})`, [],
+    `Node* newNode = new Node(${value})`, [18],
     { [newId]: 'new' }, { head: nodes[0]?.id || null, newNode: newId }, undefined, 'สร้าง Node'));
 
   if (nodes.length === 0) {
     const newArr = [newNode];
     steps.push(llPtrBase('insertTail', nodes,
-      `head == nullptr → head = newNode`, [],
+      `head == nullptr → head = newNode`, [19,20],
       { [newId]: 'new' }, { head: null, newNode: newId }, undefined, 'ลิสต์ว่าง'));
     steps.push(llPtrBase('insertTail', newArr,
-      `insert สำเร็จ`, [], { [newId]: 'found' }, { head: newId },
+      `insert สำเร็จ`, [21], { [newId]: 'found' }, { head: newId },
       `insertAtTail(${value}) → สำเร็จ (ลิสต์ว่าง)`, 'เสร็จสิ้น'));
     return steps;
   }
 
   steps.push(llPtrBase('insertTail', nodes,
-    `current = head เพื่อเดินไปท้ายลิสต์`, [],
+    `current = head เพื่อเดินไปท้ายลิสต์`, [23],
     { [nodes[0].id]: 'current' }, { head: nodes[0].id, current: nodes[0].id, newNode: newId }, undefined, 'เริ่ม traverse'));
 
   let current = nodes[0];
@@ -82,7 +82,7 @@ function llPtrInsertTail(nodes, value) {
   while (i < nodes.length - 1) {
     const next = nodes[i + 1];
     steps.push(llPtrBase('insertTail', nodes,
-      `current->next != nullptr → current = current->next (ไป ${next.value})`, [],
+      `current->next != nullptr → current = current->next (ไป ${next.value})`, [24,25],
       { [current.id]: 'prev', [next.id]: 'current' },
       { head: nodes[0].id, current: next.id, prev: current.id, newNode: newId }, undefined, 'เลื่อน current'));
     current = next;
@@ -90,18 +90,18 @@ function llPtrInsertTail(nodes, value) {
   }
 
   steps.push(llPtrBase('insertTail', nodes,
-    `current->next == nullptr → หยุด ตอนนี้ current คือ Node สุดท้าย (${current.value})`, [],
+    `current->next == nullptr → หยุด ตอนนี้ current คือ Node สุดท้าย (${current.value})`, [24],
     { [current.id]: 'current' },
     { head: nodes[0].id, current: current.id, newNode: newId }, undefined, 'ถึงท้าย'));
 
   const newArr = [...nodes, newNode];
   steps.push(llPtrBase('insertTail', newArr,
-    `current->next = newNode — โยง Node สุดท้ายเข้า newNode`, [],
+    `current->next = newNode — โยง Node สุดท้ายเข้า newNode`, [27],
     { [current.id]: 'prev', [newId]: 'new' },
     { head: nodes[0].id, current: current.id, newNode: newId }, undefined, 'โยง Node'));
 
   steps.push(llPtrBase('insertTail', newArr,
-    `insert สำเร็จ  ลิสต์มี ${newArr.length} node`, [],
+    `insert สำเร็จ  ลิสต์มี ${newArr.length} node`, [27],
     { [newId]: 'found' }, { head: nodes[0].id },
     `insertAtTail(${value}) → สำเร็จ`, 'เสร็จสิ้น'));
 
@@ -114,29 +114,33 @@ function llPtrInsertAt(nodes, value, pos) {
   const newNode = { id: newId, value };
 
   steps.push(llPtrBase('insertAt', nodes,
-    `เริ่ม insertAtPosition(${value}, ${pos})`, [], {},
+    `เริ่ม insertAtPosition(${value}, ${pos})`, [17], {},
     { head: nodes[0]?.id || null }));
 
+  if (pos < 0) {
+    steps.push(llPtrBase('insertAt', nodes, 'ตำแหน่งต้องไม่ติดลบ', [18], {}, {head:nodes[0]?.id}, 'ตำแหน่งไม่ถูกต้อง'));
+    return steps;
+  }
   if (pos === 0) {
     steps.push(llPtrBase('insertAt', nodes,
-      `pos == 0 → เรียก insertAtHead(${value})`, [],
+      `pos == 0 → เรียก insertAtHead(${value})`, [18],
       {}, { head: nodes[0]?.id || null }, undefined, 'เรียก insertHead'));
-    return llPtrInsertHead(nodes, value);
+    return steps.concat(llPtrInsertHead(nodes, value));
   }
 
   steps.push(llPtrBase('insertAt', nodes,
-    `Node* newNode = new Node(${value})`, [],
+    `Node* newNode = new Node(${value})`, [19],
     { [newId]: 'new' }, { head: nodes[0]?.id || null, newNode: newId }, undefined, 'สร้าง Node'));
 
   if (nodes.length === 0) {
     steps.push(llPtrBase('insertAt', nodes,
-      `head == nullptr → ยกเลิก (ไม่สามารถ insert ที่ pos=${pos} ได้)`, [],
+      `head == nullptr → ยกเลิก (ไม่สามารถ insert ที่ pos=${pos} ได้)`, [24],
       { [newId]: 'new' }, { head: null, newNode: newId }, undefined, 'ลิสต์ว่าง'));
     return steps;
   }
 
   steps.push(llPtrBase('insertAt', nodes,
-    `current = head`, [],
+    `current = head`, [20],
     { [nodes[0].id]: 'current' },
     { head: nodes[0].id, current: nodes[0].id, newNode: newId }, undefined, 'เริ่ม traverse'));
 
@@ -144,13 +148,13 @@ function llPtrInsertAt(nodes, value, pos) {
   for (let i = 0; i < pos - 1; i++) {
     if (!current || !nodes[i + 1]) {
       steps.push(llPtrBase('insertAt', nodes,
-        `current == nullptr → ตำแหน่งเกินขนาดลิสต์ ยกเลิก`, [],
+        `current == nullptr → ตำแหน่งเกินขนาดลิสต์ ยกเลิก`, [24],
         {}, { head: nodes[0].id, current: null, newNode: newId }, undefined, 'เกินขอบเขต'));
       return steps;
     }
     const next = nodes[i + 1];
     steps.push(llPtrBase('insertAt', nodes,
-      `i=${i} < ${pos - 1} → current = current->next (ไป ${next.value})`, [],
+      `i=${i} < ${pos - 1} → current = current->next (ไป ${next.value})`, [21,22],
       { [current.id]: 'prev', [next.id]: 'current' },
       { head: nodes[0].id, current: next.id, prev: current.id, newNode: newId }, undefined, 'เลื่อน current'));
     current = next;
@@ -158,14 +162,14 @@ function llPtrInsertAt(nodes, value, pos) {
 
   if (!current) {
     steps.push(llPtrBase('insertAt', nodes,
-      `current == nullptr → ยกเลิก`, [],
+      `current == nullptr → ยกเลิก`, [24],
       {}, { head: nodes[0].id, current: null, newNode: newId }, undefined, 'เกินขอบเขต'));
     return steps;
   }
 
   const nextNode = nodes[pos];
   steps.push(llPtrBase('insertAt', nodes,
-    `newNode->next = current->next`, [],
+    `newNode->next = current->next`, [25],
     {
       [newId]: 'new', [current.id]: 'current',
       ...(nextNode ? { [nextNode.id]: 'target' } : {}),
@@ -175,12 +179,12 @@ function llPtrInsertAt(nodes, value, pos) {
   const idx = nodes.indexOf(current);
   const newArr = [...nodes.slice(0, idx + 1), newNode, ...nodes.slice(idx + 1)];
   steps.push(llPtrBase('insertAt', newArr,
-    `current->next = newNode`, [],
+    `current->next = newNode`, [26],
     { [current.id]: 'prev', [newId]: 'new' },
     { head: nodes[0].id, current: current.id, newNode: newId }, undefined, 'โยง current->next'));
 
   steps.push(llPtrBase('insertAt', newArr,
-    `insert สำเร็จ  ลิสต์มี ${newArr.length} node`, [],
+    `insert สำเร็จ  ลิสต์มี ${newArr.length} node`, [26],
     { [newId]: 'found' }, { head: nodes[0].id },
     `insertAtPosition(${value}, ${pos}) → สำเร็จ`, 'เสร็จสิ้น'));
 
@@ -191,12 +195,12 @@ function llPtrDeleteAt(nodes, pos) {
   const steps = [];
 
   steps.push(llPtrBase('deleteAt', nodes,
-    `เริ่ม deleteAt(${pos})`, [], {},
+    `เริ่ม deleteAt(${pos})`, [18], {},
     { head: nodes[0]?.id || null }));
 
   if (nodes.length === 0 || pos < 0) {
     steps.push(llPtrBase('deleteAt', nodes,
-      `head == nullptr หรือ pos < 0 → ยกเลิก`, [], {},
+      `head == nullptr หรือ pos < 0 → ยกเลิก`, [18], {},
       { head: null }, `Delete ล้มเหลว — ลิสต์ว่าง`, 'ลิสต์ว่าง'));
     return steps;
   }
@@ -204,21 +208,21 @@ function llPtrDeleteAt(nodes, pos) {
   if (pos === 0) {
     const target = nodes[0];
     steps.push(llPtrBase('deleteAt', nodes,
-      `pos == 0 → ลบที่หัว  temp = head`, [],
+      `pos == 0 → ลบที่หัว  temp = head`, [19,20],
       { [target.id]: 'removing' }, { head: target.id }, undefined, 'ลบที่หัว'));
     const newArr = nodes.slice(1);
     steps.push(llPtrBase('deleteAt', newArr,
-      `head = head->next`, [],
+      `head = head->next`, [21],
       {}, { head: newArr[0]?.id || null }, undefined, 'ย้าย head'));
     steps.push(llPtrBase('deleteAt', newArr,
-      `delete temp — ลบ ${target.value} สำเร็จ`, [],
+      `delete temp — ลบ ${target.value} สำเร็จ`, [22],
       {}, { head: newArr[0]?.id || null },
       `deleteAt(0) → ลบ ${target.value} สำเร็จ`, 'เสร็จสิ้น'));
     return steps;
   }
 
   steps.push(llPtrBase('deleteAt', nodes,
-    `prev = head, เดินไป (pos-1)`, [],
+    `prev = head, เดินไป (pos-1)`, [25],
     { [nodes[0].id]: 'current' },
     { head: nodes[0].id, current: nodes[0].id }, undefined, 'เริ่ม traverse'));
 
@@ -226,13 +230,13 @@ function llPtrDeleteAt(nodes, pos) {
   for (let i = 0; i < pos - 1; i++) {
     if (!prev || !nodes[i + 1]) {
       steps.push(llPtrBase('deleteAt', nodes,
-        `prev->next == nullptr → ตำแหน่งเกินขนาด ยกเลิก`, [],
+        `prev->next == nullptr → ตำแหน่งเกินขนาด ยกเลิก`, [29],
         {}, { head: nodes[0].id }, `Delete ล้มเหลว — pos เกินขนาด`, 'เกินขอบเขต'));
       return steps;
     }
     const next = nodes[i + 1];
     steps.push(llPtrBase('deleteAt', nodes,
-      `i=${i} < ${pos - 1} → prev = prev->next (ไป ${next.value})`, [],
+      `i=${i} < ${pos - 1} → prev = prev->next (ไป ${next.value})`, [26,27],
       { [prev.id]: 'prev', [next.id]: 'current' },
       { head: nodes[0].id, prev: next.id, current: next.id }, undefined, 'เลื่อน prev'));
     prev = next;
@@ -240,7 +244,7 @@ function llPtrDeleteAt(nodes, pos) {
 
   if (!prev || !nodes[pos]) {
     steps.push(llPtrBase('deleteAt', nodes,
-      `prev->next == nullptr → ไม่มี Node ที่จะลบ`, [],
+      `prev->next == nullptr → ไม่มี Node ที่จะลบ`, [29],
       {}, { head: nodes[0].id }, `Delete ล้มเหลว — pos เกินขนาด`, 'เกินขอบเขต'));
     return steps;
   }
@@ -248,12 +252,12 @@ function llPtrDeleteAt(nodes, pos) {
   const target = nodes[pos];
   const afterTarget = nodes[pos + 1];
   steps.push(llPtrBase('deleteAt', nodes,
-    `temp = prev->next (=${target.value})`, [],
+    `temp = prev->next (=${target.value})`, [30],
     { [prev.id]: 'prev', [target.id]: 'removing' },
     { head: nodes[0].id, prev: prev.id, current: target.id }, undefined, 'เก็บ temp'));
 
   steps.push(llPtrBase('deleteAt', nodes,
-    `prev->next = temp->next — โยงข้าม temp`, [],
+    `prev->next = temp->next — โยงข้าม temp`, [31],
     {
       [prev.id]: 'prev', [target.id]: 'removing',
       ...(afterTarget ? { [afterTarget.id]: 'target' } : {}),
@@ -262,7 +266,7 @@ function llPtrDeleteAt(nodes, pos) {
 
   const newArr = nodes.filter((n) => n.id !== target.id);
   steps.push(llPtrBase('deleteAt', newArr,
-    `delete temp — ลบ ${target.value} สำเร็จ`, [],
+    `delete temp — ลบ ${target.value} สำเร็จ`, [32],
     {}, { head: newArr[0]?.id || null },
     `deleteAt(${pos}) → ลบ ${target.value} สำเร็จ`, 'เสร็จสิ้น'));
 
@@ -274,20 +278,20 @@ function llPtrSearch(nodes, value) {
 
   if (nodes.length === 0) {
     steps.push(llPtrBase('search', nodes,
-      `head == nullptr → คืน -1 ทันที`, [],
+      `head == nullptr → คืน -1 ทันที`, [25],
       {}, { head: null }, `ไม่พบ ${value} (ลิสต์ว่าง)`, 'ลิสต์ว่าง'));
     return steps;
   }
 
   steps.push(llPtrBase('search', nodes,
-    `เริ่ม search(${value}) — current = head, index = 0`, [],
+    `เริ่ม search(${value}) — current = head, index = 0`, [17,18],
     { [nodes[0].id]: 'current' }, { head: nodes[0].id, current: nodes[0].id }));
 
   let current = nodes[0];
   for (let i = 0; i < nodes.length; i++) {
     if (current.value === value) {
       steps.push(llPtrBase('search', nodes,
-        `current->data (${current.value}) == ${value} → พบ! คืน index ${i}`, [],
+        `current->data (${current.value}) == ${value} → พบ! คืน index ${i}`, [20,21],
         { [current.id]: 'found' }, { head: nodes[0].id, current: current.id },
         `search(${value}) → พบที่ index ${i}`, 'พบ'));
       return steps;
@@ -296,7 +300,7 @@ function llPtrSearch(nodes, value) {
     steps.push(llPtrBase('search', nodes,
       next
         ? `current->data (${current.value}) != ${value} → current = current->next, index++`
-        : `current->data (${current.value}) != ${value} → current = current->next (nullptr)`, [],
+        : `current->data (${current.value}) != ${value} → current = current->next (nullptr)`, [20,22,23],
       next
         ? { [current.id]: 'prev', [next.id]: 'current' }
         : { [current.id]: 'current' },
@@ -305,7 +309,7 @@ function llPtrSearch(nodes, value) {
   }
 
   steps.push(llPtrBase('search', nodes,
-    `current == nullptr → ไม่พบ ${value} → คืน -1`, [],
+    `current == nullptr → ไม่พบ ${value} → คืน -1`, [25],
     {}, { head: nodes[0].id, current: null },
     `search(${value}) → ไม่พบ`, 'ไม่พบ'));
   return steps;
@@ -316,13 +320,13 @@ function llPtrTraverse(nodes) {
 
   if (nodes.length === 0) {
     steps.push(llPtrBase('traverse', nodes,
-      `ลิสต์ว่าง — พิมพ์ "NULL" ทันที`, [],
+      `ลิสต์ว่าง — พิมพ์ "NULL" ทันที`, [22],
       {}, { head: null }, `Output: NULL`, 'ลิสต์ว่าง'));
     return steps;
   }
 
   steps.push(llPtrBase('traverse', nodes,
-    `เริ่ม traverse — current = head`, [],
+    `เริ่ม traverse — current = head`, [17],
     { [nodes[0].id]: 'current' }, { head: nodes[0].id, current: nodes[0].id }));
 
   let output = '';
@@ -330,7 +334,7 @@ function llPtrTraverse(nodes) {
     const node = nodes[i];
     const newOutput = output + (i > 0 ? ' -> ' : '') + node.value;
     steps.push(llPtrBase('traverse', nodes,
-      `current != nullptr → พิมพ์ current->data (${node.value})`, [],
+      `current != nullptr → พิมพ์ current->data (${node.value})`, [19],
       { [node.id]: 'current' }, { head: nodes[0].id, current: node.id },
       `Output: ${newOutput}`));
     output = newOutput;
@@ -339,7 +343,7 @@ function llPtrTraverse(nodes) {
     steps.push(llPtrBase('traverse', nodes,
       next
         ? `current = current->next (ไป ${next.value})`
-        : `current = current->next (nullptr)`, [],
+        : `current = current->next (nullptr)`, [20],
       next
         ? { [node.id]: 'prev', [next.id]: 'current' }
         : { [node.id]: 'current' },
@@ -347,7 +351,7 @@ function llPtrTraverse(nodes) {
   }
 
   steps.push(llPtrBase('traverse', nodes,
-    `current == nullptr → พิมพ์ "NULL"`, [],
+    `current == nullptr → พิมพ์ "NULL"`, [22],
     {}, { head: nodes[0].id, current: null }, `Output: ${output} -> NULL`));
   return steps;
 }

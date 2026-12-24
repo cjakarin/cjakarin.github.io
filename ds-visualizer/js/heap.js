@@ -32,14 +32,18 @@ function heapInsert(arr, value) {
   const newNode = { id: newId, value };
 
   steps.push(heapBase('insert', arr,
-    `เริ่ม insert(${value}) — เพิ่ม Node ใหม่ที่ท้าย array`, [],
+    `เริ่ม insert(${value}) — เพิ่ม Node ใหม่ที่ท้าย array`, [15],
     {}, { current: null, parent: null, swap: null }, undefined, 'เริ่มต้น'));
 
+  if (arr.length >= 100) {
+    steps.push(heapBase('insert', arr, 'Heap เต็ม (100 ช่อง)', [15], {}, {}, 'Heap Full', 'Overflow'));
+    return steps;
+  }
   // Step 1: append
   const newArr = [...arr, newNode];
   let i = newArr.length - 1;
   steps.push(heapBase('insert', newArr,
-    `เพิ่ม Node ${value} ที่ตำแหน่ง index ${i} (ท้าย array)`, [],
+    `เพิ่ม Node ${value} ที่ตำแหน่ง index ${i} (ท้าย array)`, [16,17],
     { [newId]: 'new' }, { current: i, parent: null, swap: null }, undefined, 'append'));
 
   // Step 2: heapify-up
@@ -49,14 +53,14 @@ function heapInsert(arr, value) {
     const curNode = newArr[i];
 
     steps.push(heapBase('insert', newArr,
-      `heapify-up: เปรียบเทียบ arr[${i}]=${curNode.value} กับ parent arr[${p}]=${parentNode.value}`, [],
+      `heapify-up: เปรียบเทียบ arr[${i}]=${curNode.value} กับ parent arr[${p}]=${parentNode.value}`, [18],
       { [curNode.id]: 'current', [parentNode.id]: 'prev' },
       { current: i, parent: p, swap: null }, undefined, 'เปรียบเทียบ parent'));
 
     if (curNode.value < parentNode.value) {
       // swap
       steps.push(heapBase('insert', newArr,
-        `${curNode.value} < ${parentNode.value} → สลับ (swap กับ parent)`, [],
+        `${curNode.value} < ${parentNode.value} → สลับ (swap กับ parent)`, [19],
         { [curNode.id]: 'target', [parentNode.id]: 'current' },
         { current: i, parent: p, swap: 'up' }, undefined, 'สลับขึ้น'));
 
@@ -69,12 +73,12 @@ function heapInsert(arr, value) {
       newArr.splice(0, newArr.length, ...swapped);
       i = p;
       steps.push(heapBase('insert', newArr,
-        `หลัง swap: ตอนนี้ ${curNode.value} อยู่ที่ index ${p}`, [],
-        { [parentNode.id]: 'current' }, { current: i, parent: null, swap: null },
+        `หลัง swap: ตอนนี้ ${curNode.value} อยู่ที่ index ${p}`, [20],
+        { [curNode.id]: 'current' }, { current: i, parent: null, swap: null },
         undefined, 'หลัง swap'));
     } else {
       steps.push(heapBase('insert', newArr,
-        `${curNode.value} >= ${parentNode.value} → หยุด heapify-up (ไม่สลับ)`, [],
+        `${curNode.value} >= ${parentNode.value} → หยุด heapify-up (ไม่สลับ)`, [18],
         { [curNode.id]: 'found' }, { current: i, parent: p, swap: null },
         `insert(${value}) → สำเร็จ`, 'เสร็จสิ้น'));
       return steps;
@@ -82,7 +86,7 @@ function heapInsert(arr, value) {
   }
 
   steps.push(heapBase('insert', newArr,
-    `i == 0 → ถึง root แล้ว หยุด heapify-up`, [],
+    `i == 0 → ถึง root แล้ว หยุด heapify-up`, [18],
     { [newArr[0].id]: 'found' }, { current: 0, parent: null, swap: null },
     `insert(${value}) → สำเร็จ (root)`, 'เสร็จสิ้น'));
   return steps;
@@ -92,13 +96,13 @@ function heapExtractMin(arr) {
   const steps = [];
 
   steps.push(heapBase('extractMin', arr,
-    `เริ่ม extractMin() — คืนค่า root (min)`, [],
+    `เริ่ม extractMin() — คืนค่า root (min)`, [16],
     arr.length > 0 ? { [arr[0].id]: 'target' } : {},
     { current: 0, parent: null, swap: null }, undefined, 'เริ่มต้น'));
 
   if (arr.length === 0) {
     steps.push(heapBase('extractMin', arr,
-      `array ว่าง → คืน error (heap underflow)`, [],
+      `array ว่าง → คืน error (heap underflow)`, [16],
       {}, { current: null },
       `extractMin() → Heap Empty`, 'Underflow'));
     return steps;
@@ -107,13 +111,13 @@ function heapExtractMin(arr) {
   const minNode = arr[0];
   const lastNode = arr[arr.length - 1];
   steps.push(heapBase('extractMin', arr,
-    `min = arr[0] = ${minNode.value}  เก็บไว้เพื่อ return`, [],
+    `min = arr[0] = ${minNode.value}  เก็บไว้เพื่อ return`, [17],
     { [minNode.id]: 'removing' }, { current: 0 }, undefined, 'เก็บ min'));
 
   if (arr.length === 1) {
     const empty = [];
     steps.push(heapBase('extractMin', empty,
-      `array มี 1 element → ลบออก → คืนค่า ${minNode.value}`, [], {}, { current: null },
+      `array มี 1 element → ลบออก → คืนค่า ${minNode.value}`, [18,29], {}, { current: null },
       `extractMin() → คืนค่า ${minNode.value}`, 'เสร็จสิ้น'));
     return steps;
   }
@@ -123,7 +127,7 @@ function heapExtractMin(arr) {
   // Exclude arr[0] (the extracted minimum) and arr[last] (moved to root).
   const afterMove = [lastNode, ...arr.slice(1, -1)];
   steps.push(heapBase('extractMin', afterMove,
-    `ย้าย element สุดท้าย (${lastNode.value}) ไปที่ root`, [],
+    `ย้าย element สุดท้าย (${lastNode.value}) ไปที่ root`, [18],
     { [lastNode.id]: 'new' }, { current: 0 }, undefined, 'ย้าย last → root'));
 
   // heapify-down
@@ -135,7 +139,7 @@ function heapExtractMin(arr) {
     let smallest = i;
 
     steps.push(heapBase('extractMin', heap,
-      `heapify-down: ตรวจ arr[${i}]=${heap[i].value} เทียบกับ children (left=${l < heap.length ? heap[l].value : '-'}, right=${r < heap.length ? heap[r].value : '-'})`, [],
+      `heapify-down: ตรวจ arr[${i}]=${heap[i].value} เทียบกับ children (left=${l < heap.length ? heap[l].value : '-'}, right=${r < heap.length ? heap[r].value : '-'})`, [21,22,23,24],
       { [heap[i].id]: 'current' }, { current: i, parent: null, swap: null },
       undefined, 'หา smallest'));
 
@@ -144,14 +148,14 @@ function heapExtractMin(arr) {
 
     if (smallest === i) {
       steps.push(heapBase('extractMin', heap,
-        `arr[${i}]=${heap[i].value} <= ทุก child → หยุด heapify-down`, [],
+        `arr[${i}]=${heap[i].value} <= ทุก child → หยุด heapify-down`, [25,29],
         { [heap[i].id]: 'found' }, { current: i },
         `extractMin() → คืนค่า ${minNode.value}`, 'เสร็จสิ้น'));
       return steps;
     }
 
     steps.push(heapBase('extractMin', heap,
-      `arr[${smallest}]=${heap[smallest].value} < arr[${i}]=${heap[i].value} → สลับลง`, [],
+      `arr[${smallest}]=${heap[smallest].value} < arr[${i}]=${heap[i].value} → สลับลง`, [26],
       { [heap[i].id]: 'current', [heap[smallest].id]: 'target' },
       { current: i, parent: smallest, swap: 'down' }, undefined, 'สลับลง'));
 
@@ -164,7 +168,7 @@ function heapExtractMin(arr) {
     heap = swapped;
     i = smallest;
     steps.push(heapBase('extractMin', heap,
-      `หลัง swap: ตอนนี้ ${heap[i].value} อยู่ที่ index ${i}`, [],
+      `หลัง swap: ตอนนี้ ${heap[i].value} อยู่ที่ index ${i}`, [27],
       { [heap[i].id]: 'current' }, { current: i }, undefined, 'หลัง swap'));
   }
 }

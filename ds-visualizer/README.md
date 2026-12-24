@@ -14,7 +14,7 @@
 
 | กลุ่ม | หน้า |
 |------|------|
-| **Linked List** | Array · Pointer |
+| **List** | Array List · Linked List (Pointer) |
 | **Stack** | Array · Pointer |
 | **Queue** | Array · Pointer |
 | **Hash Table** | Separate Chaining · Linear Probing · Quadratic Probing · Double Hashing |
@@ -36,6 +36,8 @@ cd ds-visualizer
 python3 -m http.server 8000
 # เปิด http://localhost:8000 ใน browser
 ```
+
+โค้ด C++ เป็นตัวอย่างประกอบบทเรียน ใช้ C++17 และต้องเพิ่ม main() พร้อมข้อมูลเริ่มต้นหากต้องการรันแยก เว็บใช้ JavaScript จำลองขั้นตอนโดยไม่ต้องใช้คอมไพเลอร์
 
 ตรวจสอบความถูกต้องก่อน upload (ต้องมี Node.js แต่ไม่ต้อง `npm install`):
 

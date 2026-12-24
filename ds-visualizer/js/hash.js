@@ -41,42 +41,42 @@ function scInsert(buckets, key, value) {
   const steps = [];
   const idx = hash1(key);
 
-  steps.push(hashBase('insert', `เริ่ม insert(${key}, ${value}) — คำนวณ hash(${key}) = ${key} % ${HASH_SIZE} = ${idx}`, [],
+  steps.push(hashBase('insert', `เริ่ม insert(${key}, ${value}) — คำนวณ hash(${key}) = (${key} mod ${HASH_SIZE}) = ${idx}`, [21],
     buckets, {}, { currentBucket: idx, currentChain: null, probeIdx: null },
     undefined, 'คำนวณ hash'));
 
-  steps.push(hashBase('insert', `ไปที่ bucket[${idx}] เพื่อตรวจ chain`, [],
+  steps.push(hashBase('insert', `ไปที่ bucket[${idx}] เพื่อตรวจ chain`, [22],
     buckets, {}, { currentBucket: idx, currentChain: null, probeIdx: null },
     undefined, 'เข้า bucket'));
 
   const chain = buckets[idx];
   for (let i = 0; i < chain.length; i++) {
     if (chain[i].key === key) {
-      steps.push(hashBase('insert', `chain[${i}].key == ${key} → พบ key ซ้ำ → อัปเดต value เป็น ${value}`, [],
+      steps.push(hashBase('insert', `chain[${i}].key == ${key} → พบ key ซ้ำ → อัปเดต value เป็น ${value}`, [24],
         buckets, { [chain[i].id]: 'found' },
         { currentBucket: idx, currentChain: i, probeIdx: null },
         `update(${key}) → value = ${value}`, 'พบ key ซ้ำ'));
       // Apply update
       const newBuckets = buckets.map((b, bi) => bi === idx ? b.map((n, ni) => ni === i ? { ...n, value } : n) : b);
-      steps.push(hashBase('insert', `อัปเดตเสร็จสิ้น`, [],
+      steps.push(hashBase('insert', `อัปเดตเสร็จสิ้น`, [25,26],
         newBuckets, { [chain[i].id]: 'found' },
         { currentBucket: idx, currentChain: null, probeIdx: null },
         `update(${key}) → สำเร็จ`, 'เสร็จสิ้น'));
       return steps;
     }
-    steps.push(hashBase('insert', `chain[${i}].key = ${chain[i].key} ≠ ${key} → ไปต่อที่ node ถัดไป`, [],
+    steps.push(hashBase('insert', `chain[${i}].key = ${chain[i].key} ≠ ${key} → ไปต่อที่ node ถัดไป`, [28],
       buckets, { [chain[i].id]: 'current' },
       { currentBucket: idx, currentChain: i, probeIdx: null },
       undefined, 'เดิน chain'));
   }
 
   if (chain.length > 0) {
-    steps.push(hashBase('insert', `chain สุดท้าย == nullptr → ไม่พบ key ${key} → แทรก Node ใหม่ที่ท้าย chain`, [],
+    steps.push(hashBase('insert', `chain สุดท้าย == nullptr → ไม่พบ key ${key} → แทรก Node ใหม่ที่ท้าย chain`, [23],
       buckets, { [chain[chain.length - 1].id]: 'prev' },
       { currentBucket: idx, currentChain: chain.length - 1, probeIdx: null },
       undefined, 'ถึงท้าย chain'));
   } else {
-    steps.push(hashBase('insert', `chain ว่าง → แทรก Node ใหม่เป็น node แรกของ bucket`, [],
+    steps.push(hashBase('insert', `chain ว่าง → แทรก Node ใหม่เป็น node แรกของ bucket`, [23],
       buckets, {},
       { currentBucket: idx, currentChain: null, probeIdx: null },
       undefined, 'bucket ว่าง'));
@@ -85,7 +85,7 @@ function scInsert(buckets, key, value) {
   const newId = hashId();
   const newNode = { id: newId, key, value };
   const newBuckets = buckets.map((b, bi) => bi === idx ? [...b, newNode] : b);
-  steps.push(hashBase('insert', `แทรก Node ใหม่ (key=${key}, value=${value}) ที่ท้าย chain ของ bucket[${idx}]`, [],
+  steps.push(hashBase('insert', `แทรก Node ใหม่ (key=${key}, value=${value}) ที่ท้าย chain ของ bucket[${idx}]`, [30,31,32],
     newBuckets, { [newId]: 'new' },
     { currentBucket: idx, currentChain: newBuckets[idx].length - 1, probeIdx: null },
     `insert(${key}, ${value}) → สำเร็จ (chain ยาว ${newBuckets[idx].length})`, 'เสร็จสิ้น'));
@@ -97,26 +97,26 @@ function scSearch(buckets, key) {
   const steps = [];
   const idx = hash1(key);
 
-  steps.push(hashBase('search', `เริ่ม search(${key}) — hash(${key}) = ${idx}`, [],
+  steps.push(hashBase('search', `เริ่ม search(${key}) — hash(${key}) = ${idx}`, [16],
     buckets, {}, { currentBucket: idx, currentChain: null, probeIdx: null },
     undefined, 'คำนวณ hash'));
 
   const chain = buckets[idx];
   for (let i = 0; i < chain.length; i++) {
     if (chain[i].key === key) {
-      steps.push(hashBase('search', `chain[${i}].key == ${key} → พบ! คืน value = ${chain[i].value}`, [],
+      steps.push(hashBase('search', `chain[${i}].key == ${key} → พบ! คืน value = ${chain[i].value}`, [19,20,21],
         buckets, { [chain[i].id]: 'found' },
         { currentBucket: idx, currentChain: i, probeIdx: null },
         `search(${key}) → พบ value=${chain[i].value}`, 'พบ'));
       return steps;
     }
-    steps.push(hashBase('search', `chain[${i}].key = ${chain[i].key} ≠ ${key} → ไปต่อ`, [],
+    steps.push(hashBase('search', `chain[${i}].key = ${chain[i].key} ≠ ${key} → ไปต่อ`, [23],
       buckets, { [chain[i].id]: 'current' },
       { currentBucket: idx, currentChain: i, probeIdx: null },
       undefined, 'เดิน chain'));
   }
 
-  steps.push(hashBase('search', `chain == nullptr → ไม่พบ key ${key}`, [],
+  steps.push(hashBase('search', `chain == nullptr → ไม่พบ key ${key}`, [25],
     buckets, {},
     { currentBucket: idx, currentChain: null, probeIdx: null },
     `search(${key}) → ไม่พบ`, 'ไม่พบ'));
@@ -127,32 +127,32 @@ function scDelete(buckets, key) {
   const steps = [];
   const idx = hash1(key);
 
-  steps.push(hashBase('delete', `เริ่ม delete(${key}) — hash(${key}) = ${idx}`, [],
+  steps.push(hashBase('delete', `เริ่ม delete(${key}) — hash(${key}) = ${idx}`, [16],
     buckets, {}, { currentBucket: idx, currentChain: null, probeIdx: null },
     undefined, 'คำนวณ hash'));
 
   const chain = buckets[idx];
   for (let i = 0; i < chain.length; i++) {
     if (chain[i].key === key) {
-      steps.push(hashBase('delete', `chain[${i}].key == ${key} → พบ! เตรียมลบ`, [],
+      steps.push(hashBase('delete', `chain[${i}].key == ${key} → พบ! เตรียมลบ`, [20],
         buckets, { [chain[i].id]: 'removing' },
         { currentBucket: idx, currentChain: i, probeIdx: null },
         undefined, 'พบเป้าหมาย'));
       // Apply delete
       const newBuckets = buckets.map((b, bi) => bi === idx ? b.filter((_, ni) => ni !== i) : b);
-      steps.push(hashBase('delete', `ลบ Node (key=${key}) ออกจาก chain → ปรับ next pointer ของ node ก่อนหน้า`, [],
+      steps.push(hashBase('delete', `ลบ Node (key=${key}) ออกจาก chain → ปรับ next pointer ของ node ก่อนหน้า`, [21,22,23],
         newBuckets, {},
         { currentBucket: idx, currentChain: null, probeIdx: null },
         `delete(${key}) → สำเร็จ (chain เหลือ ${newBuckets[idx].length})`, 'เสร็จสิ้น'));
       return steps;
     }
-    steps.push(hashBase('delete', `chain[${i}].key = ${chain[i].key} ≠ ${key} → ไปต่อ`, [],
+    steps.push(hashBase('delete', `chain[${i}].key = ${chain[i].key} ≠ ${key} → ไปต่อ`, [26,27],
       buckets, { [chain[i].id]: 'current' },
       { currentBucket: idx, currentChain: i, probeIdx: null },
       undefined, 'เดิน chain'));
   }
 
-  steps.push(hashBase('delete', `chain == nullptr → ไม่พบ key ${key}`, [],
+  steps.push(hashBase('delete', `chain == nullptr → ไม่พบ key ${key}`, [19],
     buckets, {},
     { currentBucket: idx, currentChain: null, probeIdx: null },
     `delete(${key}) → ไม่พบ`, 'ไม่พบ'));
@@ -284,38 +284,48 @@ function oaInsert(table, key, value, mode) {
   const startIdx = hash1(key);
 
   steps.push(hashBase('insert',
-    `เริ่ม insert(${key}, ${value}) — h = hash(${key}) = ${key} % ${HASH_SIZE} = ${startIdx}`, [], table, {}, { probeStart: startIdx, probeIdx: startIdx, probeI: 0, probePath: [startIdx] },
+    `เริ่ม insert(${key}, ${value}) — h = hash(${key}) = (${key} mod ${HASH_SIZE}) = ${startIdx}`, [6], table, {}, { probeStart: startIdx, probeIdx: startIdx, probeI: 0, probePath: [startIdx] },
     undefined, 'คำนวณ hash'));
 
-  for (let i = 0; i < HASH_SIZE; i++) {
-    const probeIdx = oaProbeIdx(startIdx, i, mode, key);
+  let free = -1;
+  for (let i = 0; i <= HASH_SIZE; i++) {
+    const exhausted = i === HASH_SIZE;
+    if (exhausted && free < 0) break;
+    let probeIdx = oaProbeIdx(startIdx, i, mode, key);
     const slot = table[probeIdx];
     const formula = oaProbeFormula(mode, i, key);
 
-    if (!slot || slot.deleted) {
+    if (!exhausted && slot?.deleted) {
+      if (free < 0) free = probeIdx;
+      steps.push(hashBase('insert', `ช่อง ${probeIdx} ถูกลบ จดช่องแรก ${free} แล้วตรวจ key ซ้ำต่อ`, [9,11], table,
+        { ['slot'+probeIdx]: 'current' }, {probeIdx, probeStart:startIdx, probeI:i}, undefined, 'tombstone'));
+      continue;
+    }
+    if (!slot || exhausted) {
+      if (free >= 0) probeIdx = free;
       // Empty or deleted slot — insert here
       steps.push(hashBase('insert',
-        `probe ${i}: ${formula} = ${probeIdx} — ช่อง${!slot ? 'ว่าง' : 'ถูกลบ (tombstone)'} → แทรกที่นี่`, [], table,
+        `หยุดค้นหา เลือกช่อง ${probeIdx} สำหรับแทรก`, exhausted ? [14] : [10], table,
         { [`slot${probeIdx}`]: 'new' },
         { probeStart: startIdx, probeIdx, probeI: i, probePath: getProbePath(startIdx, i, mode, key) },
-        undefined, `พบช่อง${!slot ? 'ว่าง' : 'ลบแล้ว'}`));
+        undefined, 'เลือกช่อง'));
 
       // Apply insert
       const newTable = table.slice();
       newTable[probeIdx] = { id: hashId(), key, value, deleted: false };
       steps.push(hashBase('insert',
-        `table[${probeIdx}] = (key=${key}, value=${value}) — insert สำเร็จ  ใช้ ${i + 1} ครั้งในการ probe`,
-        [], newTable,
+        `table[${probeIdx}] = (key=${key}, value=${value}) — insert สำเร็จ  ใช้ ${Math.min(i+1,HASH_SIZE)} ครั้งในการ probe`,
+        [15,16], newTable,
         { [`slot${probeIdx}`]: 'found' },
         { probeStart: startIdx, probeIdx, probeI: i, probePath: getProbePath(startIdx, i, mode, key) },
-        `insert(${key}, ${value}) → สำเร็จที่ index ${probeIdx} (${i + 1} probes)`, 'เสร็จสิ้น'));
+        `insert(${key}, ${value}) → สำเร็จที่ index ${probeIdx} (${Math.min(i+1,HASH_SIZE)} probes)`, 'เสร็จสิ้น'));
       return steps;
     }
 
     if (slot.key === key) {
       // Duplicate key — update
       steps.push(hashBase('insert',
-        `probe ${i}: ${formula} = ${probeIdx} — table[${probeIdx}].key == ${key} → พบ key ซ้ำ → อัปเดต value`, [], table,
+        `probe ${i}: ${formula} = ${probeIdx} — table[${probeIdx}].key == ${key} → พบ key ซ้ำ → อัปเดต value`, [12], table,
         { [`slot${probeIdx}`]: 'found' },
         { probeStart: startIdx, probeIdx, probeI: i, probePath: getProbePath(startIdx, i, mode, key) },
         undefined, 'พบ key ซ้ำ'));
@@ -323,7 +333,7 @@ function oaInsert(table, key, value, mode) {
       newTable[probeIdx] = { ...slot, value };
       steps.push(hashBase('insert',
         `อัปเดต value = ${value} ที่ index ${probeIdx}`,
-        [], newTable,
+        [12], newTable,
         { [`slot${probeIdx}`]: 'found' },
         { probeStart: startIdx, probeIdx, probeI: i, probePath: getProbePath(startIdx, i, mode, key) },
         `update(${key}) → value = ${value}`, 'เสร็จสิ้น'));
@@ -332,7 +342,7 @@ function oaInsert(table, key, value, mode) {
 
     // Occupied by different key — continue probing
     steps.push(hashBase('insert',
-      `probe ${i}: ${formula} = ${probeIdx} — table[${probeIdx}].key = ${slot.key} ≠ ${key} → ข้ามไปทำ probe ถัดไป`, [], table,
+      `probe ${i}: ${formula} = ${probeIdx} — table[${probeIdx}].key = ${slot.key} ≠ ${key} → ข้ามไปทำ probe ถัดไป`, [9,12], table,
       { [`slot${probeIdx}`]: 'current' },
       { probeStart: startIdx, probeIdx, probeI: i, probePath: getProbePath(startIdx, i + 1, mode, key) },
       undefined, `probe ชน → ข้าม`));
@@ -345,7 +355,7 @@ function oaInsert(table, key, value, mode) {
   steps.push(hashBase('insert',
     exhaustedQuadraticSequence
       ? `probe sequence วนซ้ำก่อนพบช่องว่าง → insert ล้มเหลว (quadratic probing รับประกันเมื่อ load factor < 0.5)`
-      : `probe ครบ ${HASH_SIZE} ครั้ง → ตารางเต็ม → insert ล้มเหลว`, [], table, {},
+      : `probe ครบ ${HASH_SIZE} ครั้ง → ตารางเต็ม → insert ล้มเหลว`, [14], table, {},
     { probeStart: startIdx, probeIdx: null, probeI: HASH_SIZE, probePath: [] },
     exhaustedQuadraticSequence
       ? `insert(${key}, ${value}) → ล้มเหลว (Probe sequence exhausted)`
@@ -359,7 +369,7 @@ function oaSearch(table, key, mode) {
   const startIdx = hash1(key);
 
   steps.push(hashBase('search',
-    `เริ่ม search(${key}) — h = hash(${key}) = ${startIdx}`, [], table, {},
+    `เริ่ม search(${key}) — h = hash(${key}) = ${startIdx}`, [6], table, {},
     { probeStart: startIdx, probeIdx: startIdx, probeI: 0, probePath: [startIdx] },
     undefined, 'คำนวณ hash'));
 
@@ -371,7 +381,7 @@ function oaSearch(table, key, mode) {
     if (!slot) {
       // Empty slot — not found
       steps.push(hashBase('search',
-        `probe ${i}: ${formula} = ${probeIdx} — ช่องว่าง → ไม่พบ key ${key} (หยุด probe)`, [], table,
+        `probe ${i}: ${formula} = ${probeIdx} — ช่องว่าง → ไม่พบ key ${key} (หยุด probe)`, [10], table,
         { [`slot${probeIdx}`]: 'target' },
         { probeStart: startIdx, probeIdx, probeI: i, probePath: getProbePath(startIdx, i, mode, key) },
         `search(${key}) → ไม่พบ`, 'ไม่พบ'));
@@ -381,7 +391,7 @@ function oaSearch(table, key, mode) {
     if (!slot.deleted && slot.key === key) {
       // Found
       steps.push(hashBase('search',
-        `probe ${i}: ${formula} = ${probeIdx} — table[${probeIdx}].key == ${key} → พบ! คืน value = ${slot.value}`, [], table,
+        `probe ${i}: ${formula} = ${probeIdx} — table[${probeIdx}].key == ${key} → พบ! คืน value = ${slot.value}`, [12], table,
         { [`slot${probeIdx}`]: 'found' },
         { probeStart: startIdx, probeIdx, probeI: i, probePath: getProbePath(startIdx, i, mode, key) },
         `search(${key}) → พบ value=${slot.value}`, 'พบ'));
@@ -391,14 +401,14 @@ function oaSearch(table, key, mode) {
     // Occupied by different key or tombstone — continue
     const reason = slot.deleted ? 'tombstone (ข้าม)' : `key=${slot.key} ≠ ${key}`;
     steps.push(hashBase('search',
-      `probe ${i}: ${formula} = ${probeIdx} — ${reason} → ไป probe ถัดไป`, [], table,
+      `probe ${i}: ${formula} = ${probeIdx} — ${reason} → ไป probe ถัดไป`, [9,12], table,
       { [`slot${probeIdx}`]: slot.deleted ? 'removing' : 'current' },
       { probeStart: startIdx, probeIdx, probeI: i, probePath: getProbePath(startIdx, i + 1, mode, key) },
       undefined, `probe ชน → ข้าม`));
   }
 
   steps.push(hashBase('search',
-    `probe ครบ ${HASH_SIZE} ครั้ง → ไม่พบ key ${key}`, [], table, {},
+    `probe ครบ ${HASH_SIZE} ครั้ง → ไม่พบ key ${key}`, [14], table, {},
     { probeStart: startIdx, probeIdx: null, probeI: HASH_SIZE, probePath: [] },
     `search(${key}) → ไม่พบ (probe ครบ)`, 'ไม่พบ'));
   return steps;
@@ -409,7 +419,7 @@ function oaDelete(table, key, mode) {
   const startIdx = hash1(key);
 
   steps.push(hashBase('delete',
-    `เริ่ม delete(${key}) — h = hash(${key}) = ${startIdx}`, [], table, {},
+    `เริ่ม delete(${key}) — h = hash(${key}) = ${startIdx}`, [6], table, {},
     { probeStart: startIdx, probeIdx: startIdx, probeI: 0, probePath: [startIdx] },
     undefined, 'คำนวณ hash'));
 
@@ -420,7 +430,7 @@ function oaDelete(table, key, mode) {
 
     if (!slot) {
       steps.push(hashBase('delete',
-        `probe ${i}: ${formula} = ${probeIdx} — ช่องว่าง → ไม่พบ key ${key}`, [], table,
+        `probe ${i}: ${formula} = ${probeIdx} — ช่องว่าง → ไม่พบ key ${key}`, [10], table,
         { [`slot${probeIdx}`]: 'target' },
         { probeStart: startIdx, probeIdx, probeI: i, probePath: getProbePath(startIdx, i, mode, key) },
         `delete(${key}) → ไม่พบ`, 'ไม่พบ'));
@@ -429,7 +439,7 @@ function oaDelete(table, key, mode) {
 
     if (!slot.deleted && slot.key === key) {
       steps.push(hashBase('delete',
-        `probe ${i}: ${formula} = ${probeIdx} — table[${probeIdx}].key == ${key} → พบ! ทำเครื่องหมายเป็น DELETED (tombstone)`, [], table,
+        `probe ${i}: ${formula} = ${probeIdx} — table[${probeIdx}].key == ${key} → พบ! ทำเครื่องหมายเป็น DELETED (tombstone)`, [12], table,
         { [`slot${probeIdx}`]: 'removing' },
         { probeStart: startIdx, probeIdx, probeI: i, probePath: getProbePath(startIdx, i, mode, key) },
         undefined, 'พบเป้าหมาย'));
@@ -438,7 +448,7 @@ function oaDelete(table, key, mode) {
       const newTable = table.slice();
       newTable[probeIdx] = { ...slot, deleted: true };
       steps.push(hashBase('delete',
-        `table[${probeIdx}].deleted = true — ทำเครื่องหมายเป็น tombstone (ไม่ได้ลบจริง เพื่อรักษา probe chain)`, [], newTable,
+        `table[${probeIdx}].deleted = true — ทำเครื่องหมายเป็น tombstone (ไม่ได้ลบจริง เพื่อรักษา probe chain)`, [12], newTable,
         { [`slot${probeIdx}`]: 'overflow' },
         { probeStart: startIdx, probeIdx, probeI: i, probePath: getProbePath(startIdx, i, mode, key) },
         `delete(${key}) → สำเร็จ (mark as DELETED)`, 'เสร็จสิ้น'));
@@ -447,14 +457,14 @@ function oaDelete(table, key, mode) {
 
     const reason = slot.deleted ? 'tombstone (ข้าม)' : `key=${slot.key} ≠ ${key}`;
     steps.push(hashBase('delete',
-      `probe ${i}: ${formula} = ${probeIdx} — ${reason} → ไป probe ถัดไป`, [], table,
+      `probe ${i}: ${formula} = ${probeIdx} — ${reason} → ไป probe ถัดไป`, [9,12], table,
       { [`slot${probeIdx}`]: slot.deleted ? 'removing' : 'current' },
       { probeStart: startIdx, probeIdx, probeI: i, probePath: getProbePath(startIdx, i + 1, mode, key) },
       undefined, `probe ชน → ข้าม`));
   }
 
   steps.push(hashBase('delete',
-    `probe ครบ ${HASH_SIZE} ครั้ง → ไม่พบ key ${key}`, [], table, {},
+    `probe ครบ ${HASH_SIZE} ครั้ง → ไม่พบ key ${key}`, [14], table, {},
     { probeStart: startIdx, probeIdx: null, probeI: HASH_SIZE, probePath: [] },
     `delete(${key}) → ไม่พบ (probe ครบ)`, 'ไม่พบ'));
   return steps;

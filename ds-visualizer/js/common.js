@@ -34,7 +34,7 @@ if (typeof document !== 'undefined' && !document.querySelector('link[rel~="icon"
 
 // --- DOM helpers ---
 function el(tag, attrs = {}, children = []) {
-  const e = document.createElement(tag);
+  const e = tag === 'svg' ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (k === 'class') e.className = v;
     else if (k === 'style') e.setAttribute('style', v);
@@ -92,7 +92,11 @@ class Playback {
 
   play() {
     if (this.steps.length === 0) return;
-    if (this.index >= this.steps.length - 1) this.index = 0;
+    if (this.isPlaying) return;
+    if (this.index >= this.steps.length - 1) {
+      this.index = 0;
+      this.render();
+    }
     this.isPlaying = true;
     this._notify();
     this._scheduleNext();
@@ -276,6 +280,12 @@ function renderCodePanel(container, source, activeLines = [], operation = '', st
     block.appendChild(lineEl);
   });
   container.appendChild(block);
+  block.tabIndex = 0;
+  const active = block.querySelector('.active');
+  if (active) {
+    active.setAttribute('aria-current', 'step');
+    block.scrollTop = active.getBoundingClientRect().top - block.getBoundingClientRect().top - block.clientHeight / 3;
+  }
 }
 
 // Infer the most relevant executable line when an engine does not provide
@@ -661,8 +671,8 @@ function updatePlaybackUI(panel, state) {
   playBtn.setAttribute('aria-label', state.isPlaying ? 'หยุดแอนิเมชันชั่วคราว' : 'เล่นแอนิเมชัน');
   panel.querySelectorAll('.algorithm-ops-section button, .algorithm-ops-section input, .algorithm-ops-section select')
     .forEach((control) => { control.disabled = state.isPlaying; });
-  sec._backBtn.disabled = !state.canStep;
-  sec._fwdBtn.disabled = !state.canStep;
+  sec._backBtn.disabled = !state.canStep || state.index === 0;
+  sec._fwdBtn.disabled = !state.canStep || state.atLast;
   playBtn.disabled = !state.canStep;
 }
 

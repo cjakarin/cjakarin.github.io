@@ -239,13 +239,13 @@ public:
 
     // แทรกที่ตำแหน่ง pos (0-indexed)
     void insertAtPosition(int value, int pos) {
-        if (pos == 0) { insertAtHead(value); return; }   
+        if (pos < 0) return; if (pos == 0) { Node* n = new Node(value); n->next = head; head = n; return; }   
         Node* newNode = new Node(value);                 
         Node* current = head;                            
         for (int i = 0; i < pos - 1 && current; i++) {   
             current = current->next;                     
         }
-        if (!current) return;                            
+        if (!current) { delete newNode; return; }                            
         newNode->next = current->next;                   
         current->next = newNode;                         
     }
@@ -748,8 +748,8 @@ public:
             cur = cur->next;                  // ไป node ถัดไป
         }
         Node* node = new Node(key, value);    // สร้าง node ใหม่
-        node->next = table[idx];              // โยงเข้า head เดิม
-        table[idx] = node;                    // ย้าย head
+        Node** tail = &table[idx]; while (*tail) tail = &(*tail)->next;
+        *tail = node;
     }
 };`,
   },
@@ -820,305 +820,35 @@ public:
   },
 };
 
-// ---------- Hash Table — Linear Probing ----------
-
-const CPP_HASH_LINEAR = {
-  insert: {
-    title: 'insert',
-    fileName: 'hash_linear_insert.cpp',
-    code: `#include <iostream>
-using namespace std;
-
-const int SIZE = 11;
-const int EMPTY = -1;
-
-class HashTableLinear {
-private:
-    int keys[SIZE];
-    int values[SIZE];
-    bool used[SIZE];
-    int hash(int key) { return (key % SIZE + SIZE) % SIZE; }
-public:
-    HashTableLinear() { for (int i = 0; i < SIZE; i++) used[i] = false; }
-
-    void insert(int key, int value) {
-        int h = hash(key);                    // คำนวณ hash
-        for (int i = 0; i < SIZE; i++) {      // ลอง probe
-            int idx = (h + i) % SIZE;         // linear: (h+i) % SIZE
-            if (!used[idx]) {                 // ช่องว่าง?
-                keys[idx] = key;              // เก็บ key
-                values[idx] = value;          // เก็บ value
-                used[idx] = true;             // ทำเครื่องหมาย
-                return;                       // สำเร็จ
-            }
-            if (keys[idx] == key) {           // key ซ้ำ?
-                values[idx] = value;          // อัปเดต
-                return;                       
-            }
+// Keep all three probing examples consistent, including tombstone reuse.
+function probingSources(mode, offset) {
+  const sources = {};
+  for (const op of ['insert', 'search', 'delete']) {
+    const insert = op === 'insert';
+    const search = op === 'search';
+    const signature = insert ? 'insert(int key, int value)' : search ? 'search(int key, int& out)' : 'remove(int key)';
+    sources[op] = {title: op, fileName: `hash_${mode}_${op}.cpp`, code: `struct HashTable {
+    static constexpr int SIZE = 11;
+    int keys[SIZE], values[SIZE];
+    bool used[SIZE]{}, deleted[SIZE]{};
+    bool ${signature} {
+        int h = (key % SIZE + SIZE) % SIZE;
+        ${insert ? 'int freeSlot = -1;' : '// tombstone ไม่หยุดการค้นหา'}
+        for (int i = 0; i < SIZE; ++i) {
+            int idx = (h + ${offset}) % SIZE;
+            ${insert ? 'if (!used[idx]) { if (freeSlot < 0) freeSlot = idx; break; }' : 'if (!used[idx]) return false;'}
+            ${insert ? 'if (deleted[idx]) { if (freeSlot < 0) freeSlot = idx; continue; }' : 'if (deleted[idx]) continue;'}
+            if (keys[idx] == key) { ${insert ? 'values[idx] = value;' : search ? 'out = values[idx];' : 'deleted[idx] = true;'} return true; }
         }
-        cout << "Table Full\\n";              // เต็ม
+        ${insert ? 'if (freeSlot < 0) return false;\n        keys[freeSlot] = key; values[freeSlot] = value;\n        used[freeSlot] = true; deleted[freeSlot] = false; return true;' : 'return false;'}
     }
-};`,
-  },
-  search: {
-    title: 'search',
-    fileName: 'hash_linear_search.cpp',
-    code: `#include <iostream>
-using namespace std;
-
-const int SIZE = 11;
-
-class HashTableLinear {
-private:
-    int keys[SIZE]; int values[SIZE]; bool used[SIZE];
-    int hash(int key) { return (key % SIZE + SIZE) % SIZE; }
-public:
-    HashTableLinear() { for (int i = 0; i < SIZE; i++) used[i] = false; }
-
-    bool search(int key, int& outValue) {
-        int h = hash(key);                    // คำนวณ hash
-        for (int i = 0; i < SIZE; i++) {      // probe
-            int idx = (h + i) % SIZE;         // (h+i) % SIZE
-            if (!used[idx]) return false;     // ช่องว่าง → ไม่พบ
-            if (keys[idx] == key) {           // พบ key?
-                outValue = values[idx];       // เก็บ value
-                return true;                  // คืน true
-            }
-        }
-        return false;                         // probe ครบ → ไม่พบ
-    }
-};`,
-  },
-  delete: {
-    title: 'delete',
-    fileName: 'hash_linear_delete.cpp',
-    code: `#include <iostream>
-using namespace std;
-
-const int SIZE = 11;
-
-class HashTableLinear {
-private:
-    int keys[SIZE]; int values[SIZE];
-    bool used[SIZE]; bool deleted[SIZE];
-    int hash(int key) { return (key % SIZE + SIZE) % SIZE; }
-public:
-    HashTableLinear() { for (int i = 0; i < SIZE; i++) { used[i] = false; deleted[i] = false; } }
-
-    void remove(int key) {
-        int h = hash(key);                    // คำนวณ hash
-        for (int i = 0; i < SIZE; i++) {      // probe
-            int idx = (h + i) % SIZE;         // (h+i) % SIZE
-            if (!used[idx]) return;           // ช่องว่าง → ไม่พบ
-            if (!deleted[idx] && keys[idx] == key) {  // พบ key?
-                deleted[idx] = true;          // mark เป็น tombstone
-                return;                       // (ไม่ลบจริง เพื่อรักษา probe chain)
-            }
-        }
-    }
-};`,
-  },
-};
-
-// ---------- Hash Table — Quadratic Probing ----------
-
-const CPP_HASH_QUADRATIC = {
-  insert: {
-    title: 'insert',
-    fileName: 'hash_quadratic_insert.cpp',
-    code: `#include <iostream>
-using namespace std;
-
-const int SIZE = 11;
-
-class HashTableQuadratic {
-private:
-    int keys[SIZE]; int values[SIZE]; bool used[SIZE];
-    int hash(int key) { return (key % SIZE + SIZE) % SIZE; }
-public:
-    HashTableQuadratic() { for (int i = 0; i < SIZE; i++) used[i] = false; }
-
-    void insert(int key, int value) {
-        int h = hash(key);                          // คำนวณ hash
-        for (int i = 0; i < SIZE; i++) {            // probe
-            int idx = (h + i * i) % SIZE;           // quadratic: (h+i²) % SIZE
-            if (!used[idx]) {                       // ช่องว่าง?
-                keys[idx] = key;                    
-                values[idx] = value;                
-                used[idx] = true;                   
-                return;                             
-            }
-            if (keys[idx] == key) {                 // key ซ้ำ?
-                values[idx] = value;                
-                return;                             
-            }
-        }
-        cout << "Table Full\\n";                    
-    }
-};`,
-  },
-  search: {
-    title: 'search',
-    fileName: 'hash_quadratic_search.cpp',
-    code: `#include <iostream>
-using namespace std;
-
-const int SIZE = 11;
-
-class HashTableQuadratic {
-private:
-    int keys[SIZE]; int values[SIZE]; bool used[SIZE];
-    int hash(int key) { return (key % SIZE + SIZE) % SIZE; }
-public:
-    HashTableQuadratic() { for (int i = 0; i < SIZE; i++) used[i] = false; }
-
-    bool search(int key, int& outValue) {
-        int h = hash(key);                          
-        for (int i = 0; i < SIZE; i++) {            
-            int idx = (h + i * i) % SIZE;           // (h+i²) % SIZE
-            if (!used[idx]) return false;           // ช่องว่าง → ไม่พบ
-            if (keys[idx] == key) {                 // พบ?
-                outValue = values[idx];             
-                return true;                        
-            }
-        }
-        return false;                               
-    }
-};`,
-  },
-  delete: {
-    title: 'delete',
-    fileName: 'hash_quadratic_delete.cpp',
-    code: `#include <iostream>
-using namespace std;
-
-const int SIZE = 11;
-
-class HashTableQuadratic {
-private:
-    int keys[SIZE]; int values[SIZE];
-    bool used[SIZE]; bool deleted[SIZE];
-    int hash(int key) { return (key % SIZE + SIZE) % SIZE; }
-public:
-    HashTableQuadratic() { for (int i = 0; i < SIZE; i++) { used[i] = false; deleted[i] = false; } }
-
-    void remove(int key) {
-        int h = hash(key);                          
-        for (int i = 0; i < SIZE; i++) {            
-            int idx = (h + i * i) % SIZE;           // (h+i²) % SIZE
-            if (!used[idx]) return;                 // ช่องว่าง → ไม่พบ
-            if (!deleted[idx] && keys[idx] == key) { // พบ?
-                deleted[idx] = true;                // mark tombstone
-                return;                             
-            }
-        }
-    }
-};`,
-  },
-};
-
-// ---------- Hash Table — Double Hashing ----------
-
-const CPP_HASH_DOUBLE = {
-  insert: {
-    title: 'insert',
-    fileName: 'hash_double_insert.cpp',
-    code: `#include <iostream>
-using namespace std;
-
-const int SIZE = 11;
-
-class HashTableDouble {
-private:
-    int keys[SIZE]; int values[SIZE]; bool used[SIZE];
-    int hash1(int key) { return (key % SIZE + SIZE) % SIZE; } // h1
-    int hash2(int key) { return 7 - ((key % 7 + 7) % 7); }   // h2 (never 0)
-public:
-    HashTableDouble() { for (int i = 0; i < SIZE; i++) used[i] = false; }
-
-    void insert(int key, int value) {
-        int h = hash1(key);                         // h1
-        int step = hash2(key);                      // h2 (step size)
-        for (int i = 0; i < SIZE; i++) {            // probe
-            int idx = (h + i * step) % SIZE;        // (h1 + i·h2) % SIZE
-            if (!used[idx]) {                       // ช่องว่าง?
-                keys[idx] = key;                    
-                values[idx] = value;                
-                used[idx] = true;                   
-                return;                             
-            }
-            if (keys[idx] == key) {                 // ซ้ำ?
-                values[idx] = value;                
-                return;                             
-            }
-        }
-        cout << "Table Full\\n";                    
-    }
-};`,
-  },
-  search: {
-    title: 'search',
-    fileName: 'hash_double_search.cpp',
-    code: `#include <iostream>
-using namespace std;
-
-const int SIZE = 11;
-
-class HashTableDouble {
-private:
-    int keys[SIZE]; int values[SIZE]; bool used[SIZE];
-    int hash1(int key) { return (key % SIZE + SIZE) % SIZE; }
-    int hash2(int key) { return 7 - ((key % 7 + 7) % 7); }
-public:
-    HashTableDouble() { for (int i = 0; i < SIZE; i++) used[i] = false; }
-
-    bool search(int key, int& outValue) {
-        int h = hash1(key);                         
-        int step = hash2(key);                      
-        for (int i = 0; i < SIZE; i++) {            
-            int idx = (h + i * step) % SIZE;        // (h1 + i·h2) % SIZE
-            if (!used[idx]) return false;           // ช่องว่าง → ไม่พบ
-            if (keys[idx] == key) {                 // พบ?
-                outValue = values[idx];             
-                return true;                        
-            }
-        }
-        return false;                               
-    }
-};`,
-  },
-  delete: {
-    title: 'delete',
-    fileName: 'hash_double_delete.cpp',
-    code: `#include <iostream>
-using namespace std;
-
-const int SIZE = 11;
-
-class HashTableDouble {
-private:
-    int keys[SIZE]; int values[SIZE];
-    bool used[SIZE]; bool deleted[SIZE];
-    int hash1(int key) { return (key % SIZE + SIZE) % SIZE; }
-    int hash2(int key) { return 7 - ((key % 7 + 7) % 7); }
-public:
-    HashTableDouble() { for (int i = 0; i < SIZE; i++) { used[i] = false; deleted[i] = false; } }
-
-    void remove(int key) {
-        int h = hash1(key);                         
-        int step = hash2(key);                      
-        for (int i = 0; i < SIZE; i++) {            
-            int idx = (h + i * step) % SIZE;        // (h1 + i·h2) % SIZE
-            if (!used[idx]) return;                 // ช่องว่าง → ไม่พบ
-            if (!deleted[idx] && keys[idx] == key) { // พบ?
-                deleted[idx] = true;                // mark tombstone
-                return;                             
-            }
-        }
-    }
-};`,
-  },
-};
+};` };
+  }
+  return sources;
+}
+const CPP_HASH_LINEAR = probingSources('linear', 'i');
+const CPP_HASH_QUADRATIC = probingSources('quadratic', 'i*i');
+const CPP_HASH_DOUBLE = probingSources('double', 'i*(7 - (key%7 + 7)%7)');
 
 // ---------- Binary Heap / Priority Queue (Min-Heap) ----------
 
@@ -1342,7 +1072,7 @@ void prim(int source) {
   kruskal: {
     title: 'kruskal',
     fileName: 'mst_kruskal.cpp',
-    code: `#include <iostream>
+    code: `#include <tuple>
 #include <vector>
 #include <algorithm>
 using namespace std;
@@ -1497,7 +1227,7 @@ vector<int> topologicalSort(int n) {
         }
     }
 
-    // ถ้า order.size() < n → มี cycle (ไม่ใช่ DAG)
+    if (order.size() < n) return {}; // cycle
     return order;                             // คืน topological order
 }`,
   },
@@ -1525,13 +1255,13 @@ bool bellmanFord(int n, int m, int source) {
     dist[source] = 0;                                  
 
     // V-1 iterations (relax ทุก edge)
-    for (int iter = 0; iter < n - 1; iter++) {         // วน V-1 ครั้ง
+    for (int iter = 0; iter < n - 1; iter++) { bool changed = false;         // วน V-1 ครั้ง
         for (int j = 0; j < m; j++) {                  // วนทุก edge
             if (dist[u[j]] != LLONG_MAX &&             // ถ้า source มีค่า
                 dist[u[j]] + w[j] < dist[v[j]]) {      // พบทางสั้นกว่า?
-                dist[v[j]] = dist[u[j]] + w[j];        // relax
+                dist[v[j]] = dist[u[j]] + w[j]; changed = true;        // relax
             }
-        }
+        } if (!changed) break;
     }
 
     // รอบที่ V — ตรวจ negative cycle
@@ -1552,7 +1282,7 @@ const CPP_ASTAR = {
   astar: {
     title: 'aStar',
     fileName: 'astar.cpp',
-    code: `#include <iostream>
+    code: `#include <algorithm>
 #include <vector>
 #include <queue>
 #include <climits>
@@ -1666,6 +1396,11 @@ void strongconnect(int v) {
         do { w = st.top(); st.pop(); onStack[w] = false; scc.push_back(w); } while (w != v);
         sccs.push_back(scc);
     }
+}
+void tarjan(int n) {
+    timer = 0; sccs.clear(); for (int i=0;i<n;i++) idx[i]=-1;
+    for (int i=0;i<n;i++) if (idx[i]==-1) strongconnect(i);
+    return;
 }`,
   },
 };
@@ -1761,6 +1496,17 @@ void fixInsert(Node*& root, Node* z) {
         }
     }
     root->color = BLACK;
+}
+void insert(Node*& root, int value) {
+    Node* parent = nullptr;
+    Node** link = &root;
+    while (*link) { parent = *link;
+        if (value == parent->value) return;
+        link = value < parent->value ? &parent->left : &parent->right;
+    }
+    Node* z = new Node{value, RED, nullptr, nullptr, parent};
+    *link = z;
+    fixInsert(root, z);
 }`,
   },
 };
@@ -1838,7 +1584,7 @@ struct BPTNode {
 BPTNode* root = nullptr;
 
 // หา leaf node สำหรับ key
-BPTNode* findLeaf(int key) {
+BPTNode* findLeaf(BPTNode* root, int key) {
     BPTNode* cur = root;
     while (!cur->isLeaf) {
         int i = 0;
@@ -1873,8 +1619,8 @@ BPTNode* insert(BPTNode* root, int key) {
     }
 
     // Case 2: หา leaf และแทรก key
-    BPTNode* leaf = findLeaf(key);
-    insertIntoLeaf(leaf, key);
+    BPTNode* leaf = findLeaf(root, key);
+    if (binary_search(leaf->keys.begin(), leaf->keys.end(), key)) return root; insertIntoLeaf(leaf, key);
 
     // ถ้า leaf ไม่เต็ม → เสร็จแล้ว
     if (leaf->keys.size() <= ORDER - 1) return root;
@@ -1964,7 +1710,7 @@ const int N = 100;
 const long long INF = LLONG_MAX;
 vector<pair<int,long long>> adj[N];  // original graph
 vector<pair<int,long long>> radj[N]; // reweighted graph
-long long h[N];          // Bellman-Ford distances from virtual source
+long long h[N+1];          // Bellman-Ford distances from virtual source
 long long dist[N][N];    // final all-pairs shortest paths
 
 // Bellman-Ford from virtual source S (connected to all nodes with w=0)

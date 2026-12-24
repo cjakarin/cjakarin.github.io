@@ -62,21 +62,21 @@ function tarjanSteps() {
     onStack[v] = true;
 
     steps.push(tarjanBase('visit',
-      `strongconnect(${TARJAN_GRAPH.nodes[v]}) — idx[${TARJAN_GRAPH.nodes[v]}]=low[${TARJAN_GRAPH.nodes[v]}]=${idx[v]}, push ลง stack`, [],
+      `strongconnect(${TARJAN_GRAPH.nodes[v]}) — idx[${TARJAN_GRAPH.nodes[v]}]=low[${TARJAN_GRAPH.nodes[v]}]=${idx[v]}, push ลง stack`, [13,14],
       sccState({ current: v, path: path.slice(), highlightEdge: null }),
       `idx[${TARJAN_GRAPH.nodes[v]}] = low[${TARJAN_GRAPH.nodes[v]}] = ${idx[v]}\nstack = [${stack.map((i) => TARJAN_GRAPH.nodes[i]).join(', ')}]`,
       `visit ${TARJAN_GRAPH.nodes[v]}`));
 
     for (const w of adj[v]) {
       steps.push(tarjanBase('edge',
-        `ตรวจ edge ${TARJAN_GRAPH.nodes[v]} → ${TARJAN_GRAPH.nodes[w]}`, [],
+        `ตรวจ edge ${TARJAN_GRAPH.nodes[v]} → ${TARJAN_GRAPH.nodes[w]}`, [15],
         sccState({ current: v, neighbor: w, path: path.slice(), highlightEdge: [v, w] }),
         undefined,
         `edge ${TARJAN_GRAPH.nodes[v]}→${TARJAN_GRAPH.nodes[w]}`));
 
       if (idx[w] === -1) {
         steps.push(tarjanBase('recurse',
-          `${TARJAN_GRAPH.nodes[w]} ยังไม่ถูกเยี่ยม (idx=-1) → recurse strongconnect(${TARJAN_GRAPH.nodes[w]})`, [],
+          `${TARJAN_GRAPH.nodes[w]} ยังไม่ถูกเยี่ยม (idx=-1) → recurse strongconnect(${TARJAN_GRAPH.nodes[w]})`, [16],
           sccState({ current: v, neighbor: w, path: [...path, v].slice(), highlightEdge: [v, w] }),
           undefined,
           `recurse → ${TARJAN_GRAPH.nodes[w]}`));
@@ -86,7 +86,7 @@ function tarjanSteps() {
         low[v] = Math.min(low[v], low[w]);
         const updated = low[v] !== oldLow;
         steps.push(tarjanBase('low-update',
-          `กลับจาก ${TARJAN_GRAPH.nodes[w]}: low[${TARJAN_GRAPH.nodes[v]}] = min(${oldLow}, low[${TARJAN_GRAPH.nodes[w]}]=${low[w]}) = ${low[v]}${updated ? ' (ลดลง)' : ''}`, [],
+          `กลับจาก ${TARJAN_GRAPH.nodes[w]}: low[${TARJAN_GRAPH.nodes[v]}] = min(${oldLow}, low[${TARJAN_GRAPH.nodes[w]}]=${low[w]}) = ${low[v]}${updated ? ' (ลดลง)' : ''}`, [16],
           sccState({ current: v, neighbor: w, path: path.slice(), highlightEdge: [v, w] }),
           updated ? `low[${TARJAN_GRAPH.nodes[v]}] = ${low[v]}` : undefined,
           `low[${TARJAN_GRAPH.nodes[v]}] = ${low[v]}`));
@@ -96,13 +96,13 @@ function tarjanSteps() {
         low[v] = Math.min(low[v], idx[w]);
         const updated = low[v] !== oldLow;
         steps.push(tarjanBase('back-edge',
-          `${TARJAN_GRAPH.nodes[w]} ถูกเยี่ยมแล้วและอยู่บน stack → back/cross edge: low[${TARJAN_GRAPH.nodes[v]}] = min(${oldLow}, idx[${TARJAN_GRAPH.nodes[w]}]=${idx[w]}) = ${low[v]}${updated ? ' (ลดลง)' : ''}`, [],
+          `${TARJAN_GRAPH.nodes[w]} ถูกเยี่ยมแล้วและอยู่บน stack → back/cross edge: low[${TARJAN_GRAPH.nodes[v]}] = min(${oldLow}, idx[${TARJAN_GRAPH.nodes[w]}]=${idx[w]}) = ${low[v]}${updated ? ' (ลดลง)' : ''}`, [17],
           sccState({ current: v, neighbor: w, path: path.slice(), highlightEdge: [v, w] }),
           updated ? `low[${TARJAN_GRAPH.nodes[v]}] = ${low[v]}` : undefined,
           `back-edge → ${TARJAN_GRAPH.nodes[w]}`));
       } else {
         steps.push(tarjanBase('cross-skip',
-          `${TARJAN_GRAPH.nodes[w]} ถูกเยี่ยมแล้ว แต่ไม่อยู่บน stack → อยู่ใน SCC อื่นแล้ว ข้าม`, [],
+          `${TARJAN_GRAPH.nodes[w]} ถูกเยี่ยมแล้ว แต่ไม่อยู่บน stack → อยู่ใน SCC อื่นแล้ว ข้าม`, [17],
           sccState({ current: v, neighbor: w, path: path.slice(), highlightEdge: [v, w] }),
           undefined,
           `skip ${TARJAN_GRAPH.nodes[w]}`));
@@ -111,7 +111,7 @@ function tarjanSteps() {
 
     // Check if v is root of an SCC
     steps.push(tarjanBase('root-check',
-      `ตรวจ root: low[${TARJAN_GRAPH.nodes[v]}]=${low[v]} ${low[v] === idx[v] ? '==' : '≠'} idx[${TARJAN_GRAPH.nodes[v]}]=${idx[v]}${low[v] === idx[v] ? ' → v เป็น root ของ SCC, pop' : ' → ไม่ใช่ root กลับขึ้น'}`, [],
+      `ตรวจ root: low[${TARJAN_GRAPH.nodes[v]}]=${low[v]} ${low[v] === idx[v] ? '==' : '≠'} idx[${TARJAN_GRAPH.nodes[v]}]=${idx[v]}${low[v] === idx[v] ? ' → v เป็น root ของ SCC, pop' : ' → ไม่ใช่ root กลับขึ้น'}`, [19],
       sccState({ current: v, path: path.slice(), highlightEdge: null }),
       undefined,
       `root-check ${TARJAN_GRAPH.nodes[v]}`));
@@ -125,7 +125,7 @@ function tarjanSteps() {
         onStack[w] = false;
         scc.push(w);
         steps.push(tarjanBase('pop',
-          `pop ${TARJAN_GRAPH.nodes[w]} ออกจาก stack — อยู่ใน SCC ที่มี root ${TARJAN_GRAPH.nodes[v]}`, [],
+          `pop ${TARJAN_GRAPH.nodes[w]} ออกจาก stack — อยู่ใน SCC ที่มี root ${TARJAN_GRAPH.nodes[v]}`, [21],
           sccState({ current: v, popping: w, path: path.slice(), highlightEdge: null, pendingScc: { nodes: scc.slice(), color } }),
           undefined,
           `pop ${TARJAN_GRAPH.nodes[w]}`));
@@ -133,7 +133,7 @@ function tarjanSteps() {
       sccs.push({ nodes: scc, color });
 
       steps.push(tarjanBase('scc-found',
-        `พบ SCC #${sccs.length}: { ${scc.map((i) => TARJAN_GRAPH.nodes[i]).join(', ')} }`, [],
+        `พบ SCC #${sccs.length}: { ${scc.map((i) => TARJAN_GRAPH.nodes[i]).join(', ')} }`, [22],
         sccState({ current: v, path: path.slice(), highlightEdge: null }),
         `SCC #${sccs.length} = { ${scc.map((i) => TARJAN_GRAPH.nodes[i]).join(', ')} }`,
         `SCC #${sccs.length} พบ`));
@@ -142,7 +142,7 @@ function tarjanSteps() {
 
   // ===== Init phase =====
   steps.push(tarjanBase('init',
-    `เริ่ม Tarjan's SCC — ${T_N} nodes, ${TARJAN_GRAPH.edges.length} directed edges. ทุก idx = -1 (ยังไม่เยี่ยม)`, [],
+    `เริ่ม Tarjan's SCC — ${T_N} nodes, ${TARJAN_GRAPH.edges.length} directed edges. ทุก idx = -1 (ยังไม่เยี่ยม)`, [26],
     sccState({ current: -1, path: [], highlightEdge: null }),
     `Graph:\n${TARJAN_GRAPH.edges.map(([u, v]) => `${TARJAN_GRAPH.nodes[u]} → ${TARJAN_GRAPH.nodes[v]}`).join('\n')}\n\nจะ DFS จากทุก node ที่ยังไม่เยี่ยม ใช้ low-link + stack เพื่อหา SCC`,
     'เริ่มต้น'));
@@ -151,7 +151,7 @@ function tarjanSteps() {
   for (let v = 0; v < T_N; v++) {
     if (idx[v] === -1) {
       steps.push(tarjanBase('start-dfs',
-        `เริ่ม DFS ใหม่จาก ${TARJAN_GRAPH.nodes[v]} (ยังไม่ถูกเยี่ยม)`, [],
+        `เริ่ม DFS ใหม่จาก ${TARJAN_GRAPH.nodes[v]} (ยังไม่ถูกเยี่ยม)`, [27],
         sccState({ current: v, path: [], highlightEdge: null }),
         undefined,
         `เริ่ม DFS จาก ${TARJAN_GRAPH.nodes[v]}`));
@@ -162,7 +162,7 @@ function tarjanSteps() {
   // ===== Final =====
   steps.push(tarjanBase('done',
     `Tarjan's SCC เสร็จสิ้น — พบ ${sccs.length} SCC ทั้งหมด`,
-    [],
+    [28],
     sccState({ current: -1, path: [], highlightEdge: null }),
     `All SCCs (${sccs.length}):\n${sccs.map((s, i) => `SCC #${i + 1} = { ${s.nodes.map((n) => TARJAN_GRAPH.nodes[n]).join(', ')} }`).join('\n')}`,
     'เสร็จสิ้น'));

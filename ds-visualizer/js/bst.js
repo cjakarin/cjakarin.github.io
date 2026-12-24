@@ -54,62 +54,62 @@ function bstBuildTree(values) {
 // ===== INSERT =====
 function bstInsertSteps(root, value) {
   const steps = [];
-  steps.push(bstBase('init', `เริ่ม insert(${value}) ลง BST`, [], root, {}, null, undefined, 'เริ่มต้น'));
+  steps.push(bstBase('init', `เริ่ม insert(${value}) ลง BST`, [12], root, {}, null, undefined, 'เริ่มต้น'));
 
   function insert(node, value) {
     if (!node) {
       const newNode = { id: bstId(), value, left: null, right: null };
       steps.push(bstBase('insert-leaf',
-        `ถึงตำแหน่งว่าง → สร้าง Node ใหม่ (value=${value})`, [], root, { [newNode.id]: 'new' }, { nodeId: newNode.id },
+        `ถึงตำแหน่งว่าง → สร้าง Node ใหม่ (value=${value})`, [13,14], root, { [newNode.id]: 'new' }, { nodeId: newNode.id },
         `+ new node ${value}`, 'insert at leaf'));
       return newNode;
     }
     steps.push(bstBase('compare',
-      `เปรียบเทียบ ${value} กับ ${node.value}`, [], root, { [node.id]: 'current' }, { nodeId: node.id },
+      `เปรียบเทียบ ${value} กับ ${node.value}`, [16], root, { [node.id]: 'current' }, { nodeId: node.id },
       undefined, 'compare'));
 
     if (value < node.value) {
-      steps.push(bstBase('go-left', `${value} < ${node.value} → ลงซ้าย`, [], root, { [node.id]: 'current' }, { nodeId: node.id }, undefined, 'go left'));
+      steps.push(bstBase('go-left', `${value} < ${node.value} → ลงซ้าย`, [17], root, { [node.id]: 'current' }, { nodeId: node.id }, undefined, 'go left'));
       node.left = insert(node.left, value);
     } else if (value > node.value) {
-      steps.push(bstBase('go-right', `${value} > ${node.value} → ลงขวา`, [], root, { [node.id]: 'current' }, { nodeId: node.id }, undefined, 'go right'));
+      steps.push(bstBase('go-right', `${value} > ${node.value} → ลงขวา`, [19], root, { [node.id]: 'current' }, { nodeId: node.id }, undefined, 'go right'));
       node.right = insert(node.right, value);
     } else {
-      steps.push(bstBase('duplicate', `${value} == ${node.value} → ค่าซ้ำ ไม่ insert`, [], root, { [node.id]: 'found' }, null, `duplicate — skipped`, 'duplicate'));
+      steps.push(bstBase('duplicate', `${value} == ${node.value} → ค่าซ้ำ ไม่ insert`, [22], root, { [node.id]: 'found' }, null, `duplicate — skipped`, 'duplicate'));
       return node;
     }
     return node;
   }
 
   root = insert(root, value);
-  steps.push(bstBase('done', `insert(${value}) เสร็จสิ้น`, [], root, {}, null, undefined, 'เสร็จสิ้น'));
+  steps.push(bstBase('done', `insert(${value}) เสร็จสิ้น`, [22], root, {}, null, undefined, 'เสร็จสิ้น'));
   return steps;
 }
 
 // ===== SEARCH =====
 function bstSearchSteps(root, value) {
   const steps = [];
-  steps.push(bstBase('init', `เริ่ม search(${value}) ใน BST`, [], root, {}, null, undefined, 'เริ่มต้น'));
+  steps.push(bstBase('init', `เริ่ม search(${value}) ใน BST`, [26], root, {}, null, undefined, 'เริ่มต้น'));
 
   let current = root;
   let depth = 0;
   while (current) {
-    steps.push(bstBase('compare', `เปรียบเทียบ ${value} กับ ${current.value} (depth ${depth})`, [], root, { [current.id]: 'current' }, { nodeId: current.id }, undefined, 'compare'));
+    steps.push(bstBase('compare', `เปรียบเทียบ ${value} กับ ${current.value} (depth ${depth})`, [28], root, { [current.id]: 'current' }, { nodeId: current.id }, undefined, 'compare'));
 
     if (value === current.value) {
-      steps.push(bstBase('found', `${value} == ${current.value} → พบ! (ที่ depth ${depth})`, [], root, { [current.id]: 'found' }, { nodeId: current.id }, `search(${value}) → พบที่ depth ${depth}`, 'พบ'));
+      steps.push(bstBase('found', `${value} == ${current.value} → พบ! (ที่ depth ${depth})`, [28], root, { [current.id]: 'found' }, { nodeId: current.id }, `search(${value}) → พบที่ depth ${depth}`, 'พบ'));
       return steps;
     } else if (value < current.value) {
-      steps.push(bstBase('go-left', `${value} < ${current.value} → ลงซ้าย`, [], root, { [current.id]: 'current' }, { nodeId: current.id }, undefined, 'go left'));
+      steps.push(bstBase('go-left', `${value} < ${current.value} → ลงซ้าย`, [29,30], root, { [current.id]: 'current' }, { nodeId: current.id }, undefined, 'go left'));
       current = current.left;
     } else {
-      steps.push(bstBase('go-right', `${value} > ${current.value} → ลงขวา`, [], root, { [current.id]: 'current' }, { nodeId: current.id }, undefined, 'go right'));
+      steps.push(bstBase('go-right', `${value} > ${current.value} → ลงขวา`, [31], root, { [current.id]: 'current' }, { nodeId: current.id }, undefined, 'go right'));
       current = current.right;
     }
     depth++;
   }
 
-  steps.push(bstBase('not-found', `ถึง nullptr → ไม่พบ ${value} ใน BST`, [], root, {}, null, `search(${value}) → ไม่พบ`, 'ไม่พบ'));
+  steps.push(bstBase('not-found', `ถึง nullptr → ไม่พบ ${value} ใน BST`, [27], root, {}, null, `search(${value}) → ไม่พบ`, 'ไม่พบ'));
   return steps;
 }
 
@@ -117,20 +117,20 @@ function bstSearchSteps(root, value) {
 function bstTraverseSteps(root) {
   const steps = [];
   const order = [];
-  steps.push(bstBase('init', `เริ่ม in-order traversal (left → node → right)`, [], root, {}, null, undefined, 'เริ่มต้น'));
+  steps.push(bstBase('init', `เริ่ม in-order traversal (left → node → right)`, [35], root, {}, null, undefined, 'เริ่มต้น'));
 
   function inorder(node) {
     if (!node) return;
-    steps.push(bstBase('go-left', `ไป left subtree ของ ${node.value}`, [], root, { [node.id]: 'current' }, { nodeId: node.id }, undefined, 'go left'));
+    steps.push(bstBase('go-left', `ไป left subtree ของ ${node.value}`, [37], root, { [node.id]: 'current' }, { nodeId: node.id }, undefined, 'go left'));
     inorder(node.left);
     order.push(node.value);
-    steps.push(bstBase('visit', `เยี่ยม ${node.value} → เพิ่มลงผลลัพธ์ (ลำดับที่ ${order.length})`, [], root, { [node.id]: 'found' }, { nodeId: node.id }, `Output: ${order.join(' → ')}`, 'visit'));
-    steps.push(bstBase('go-right', `ไป right subtree ของ ${node.value}`, [], root, { [node.id]: 'current' }, { nodeId: node.id }, undefined, 'go right'));
+    steps.push(bstBase('visit', `เยี่ยม ${node.value} → เพิ่มลงผลลัพธ์ (ลำดับที่ ${order.length})`, [38], root, { [node.id]: 'found' }, { nodeId: node.id }, `Output: ${order.join(' → ')}`, 'visit'));
+    steps.push(bstBase('go-right', `ไป right subtree ของ ${node.value}`, [39], root, { [node.id]: 'current' }, { nodeId: node.id }, undefined, 'go right'));
     inorder(node.right);
   }
 
   inorder(root);
-  steps.push(bstBase('done', `In-order traversal เสร็จสิ้น — ได้ลำดับที่เรียงจากน้อยไปมาก`, [], root, {}, null, `In-order: ${order.join(' → ')}`, 'เสร็จสิ้น'));
+  steps.push(bstBase('done', `In-order traversal เสร็จสิ้น — ได้ลำดับที่เรียงจากน้อยไปมาก`, [36], root, {}, null, `In-order: ${order.join(' → ')}`, 'เสร็จสิ้น'));
   return steps;
 }
 

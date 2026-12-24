@@ -23,32 +23,32 @@ function saPush(arr, top, value) {
   const newNode = { id: newId, value };
 
   steps.push(saBase('push', arr, top,
-    `เริ่ม push(${value}) — ตรวจ overflow`, [],
+    `เริ่ม push(${value}) — ตรวจ overflow`, [15],
     top >= 0 ? { [arr[top].id]: 'top' } : {},
     { temp: null }));
 
   if (top >= 99) {
     steps.push(saBase('push', arr, top,
-      `top >= MAX-1 → Stack Overflow!`, [],
+      `top >= MAX-1 → Stack Overflow!`, [16,17],
       { [arr[top].id]: 'overflow' },
       {}, `Stack Overflow — push ล้มเหลว`, 'Overflow'));
     return steps;
   }
 
   steps.push(saBase('push', arr, top,
-    `ไม่ overflow → top++ (จาก ${top} เป็น ${top + 1})`, [],
+    `ไม่ overflow → top++ (จาก ${top} เป็น ${top + 1})`, [19],
     top >= 0 ? { [arr[top].id]: 'top' } : {},
     {}, undefined, 'เพิ่ม top'));
 
   const newArr = [...arr, newNode];
   const newTop = top + 1;
   steps.push(saBase('push', newArr, newTop,
-    `arr[top] = ${value}`, [],
+    `arr[top] = ${value}`, [19],
     { [newId]: 'new' },
     { temp: null }, undefined, 'เขียนค่า'));
 
   steps.push(saBase('push', newArr, newTop,
-    `push(${value}) สำเร็จ  สแต็กมี ${newArr.length} สมาชิก`, [],
+    `push(${value}) สำเร็จ  สแต็กมี ${newArr.length} สมาชิก`, [19],
     { [newId]: 'top' }, {},
     `push(${value}) → สแต็กมี ${newArr.length} สมาชิก`, 'เสร็จสิ้น'));
 
@@ -59,31 +59,31 @@ function saPop(arr, top) {
   const steps = [];
 
   steps.push(saBase('pop', arr, top,
-    `เริ่ม pop() — ตรวจ underflow`, [],
+    `เริ่ม pop() — ตรวจ underflow`, [15],
     top >= 0 ? { [arr[top].id]: 'top' } : {},
     { temp: null }));
 
   if (top < 0) {
     steps.push(saBase('pop', arr, top,
-      `top < 0 → Stack Underflow!`, [],
+      `top < 0 → Stack Underflow!`, [16,17],
       {}, { temp: null }, `Stack Underflow — pop ล้มเหลว`, 'Underflow'));
     return steps;
   }
 
   const target = arr[top];
   steps.push(saBase('pop', arr, top,
-    `val = arr[top] = ${target.value}`, [],
+    `val = arr[top] = ${target.value}`, [19],
     { [target.id]: 'peeked' },
     { temp: top }, undefined, 'อ่านค่า'));
 
   steps.push(saBase('pop', arr, top,
-    `top-- (จาก ${top} เป็น ${top - 1})`, [],
+    `top-- (จาก ${top} เป็น ${top - 1})`, [20],
     { [target.id]: 'removing' },
     { temp: top }, undefined, 'ลด top'));
 
   const newArr = arr.slice(0, -1);
   steps.push(saBase('pop', newArr, top - 1,
-    `return val (${target.value})`, [],
+    `return val (${target.value})`, [21],
     newArr.length > 0 ? { [newArr[newArr.length - 1].id]: 'top' } : {},
     {}, `pop() → คืนค่า ${target.value} (เหลือ ${newArr.length} สมาชิก)`, 'เสร็จสิ้น'));
 
@@ -94,20 +94,20 @@ function saPeek(arr, top) {
   const steps = [];
 
   steps.push(saBase('peek', arr, top,
-    `เริ่ม peek() — ตรวจ underflow`, [],
+    `เริ่ม peek() — ตรวจ underflow`, [15],
     top >= 0 ? { [arr[top].id]: 'top' } : {},
     { temp: null }));
 
   if (top < 0) {
     steps.push(saBase('peek', arr, top,
-      `top < 0 → Stack Underflow!`, [],
+      `top < 0 → Stack Underflow!`, [16,17],
       {}, {}, `Stack Underflow — สแต็กว่าง`, 'Underflow'));
     return steps;
   }
 
   const target = arr[top];
   steps.push(saBase('peek', arr, top,
-    `คืน arr[top] = ${target.value}  (ไม่ได้ลบ แค่อ่านค่าบนสุด)`, [],
+    `คืน arr[top] = ${target.value}  (ไม่ได้ลบ แค่อ่านค่าบนสุด)`, [19],
     { [target.id]: 'peeked' },
     {}, `peek() → ${target.value}`, 'เสร็จสิ้น'));
 
@@ -204,17 +204,17 @@ function spPush(arr, value) {
   const newNode = { id: newId, value };
 
   steps.push(spBase('push', arr,
-    `เริ่ม push(${value})`, [],
+    `เริ่ม push(${value})`, [17],
     arr.length > 0 ? { [arr[arr.length - 1].id]: 'top' } : {},
     { topId: arr.length > 0 ? arr[arr.length - 1].id : null }));
 
   steps.push(spBase('push', arr,
-    `Node* newNode = new Node(${value})`, [],
+    `Node* newNode = new Node(${value})`, [18],
     { [newId]: 'new' },
     { topId: arr.length > 0 ? arr[arr.length - 1].id : null, newId }, undefined, 'สร้าง Node'));
 
   steps.push(spBase('push', arr,
-    `newNode->next = top — ชี้ next ของ newNode ไปยัง top เดิม`, [],
+    `newNode->next = top — ชี้ next ของ newNode ไปยัง top เดิม`, [19],
     {
       [newId]: 'new',
       ...(arr.length > 0 ? { [arr[arr.length - 1].id]: 'target' } : {}),
@@ -223,7 +223,7 @@ function spPush(arr, value) {
 
   const newArr = [newNode, ...arr];
   steps.push(spBase('push', newArr,
-    `top = newNode — ย้าย top มาชี้ newNode`, [],
+    `top = newNode — ย้าย top มาชี้ newNode`, [20],
     { [newId]: 'found' },
     { topId: newId },
     `push(${value}) → สำเร็จ  สแต็กมี ${newArr.length} สมาชิก`, 'เสร็จสิ้น'));
@@ -235,31 +235,31 @@ function spPop(arr) {
   const steps = [];
 
   steps.push(spBase('pop', arr,
-    `เริ่ม pop() — ตรวจ underflow (top == nullptr?)`, [],
+    `เริ่ม pop() — ตรวจ underflow (top == nullptr?)`, [18],
     arr.length > 0 ? { [arr[0].id]: 'top' } : {},
     { topId: arr.length > 0 ? arr[0].id : null }));
 
   if (arr.length === 0) {
     steps.push(spBase('pop', arr,
-      `top == nullptr → Stack Underflow!`, [],
+      `top == nullptr → Stack Underflow!`, [19,20],
       {}, { topId: null }, `Stack Underflow — pop ล้มเหลว`, 'Underflow'));
     return steps;
   }
 
   const target = arr[0];
   steps.push(spBase('pop', arr,
-    `temp = top; val = temp->data = ${target.value}`, [],
+    `temp = top; val = temp->data = ${target.value}`, [22,23],
     { [target.id]: 'peeked' },
     { topId: target.id, tempId: target.id }, undefined, 'อ่านค่า'));
 
   steps.push(spBase('pop', arr,
-    `top = top->next — ย้าย top ไป Node ถัดไป`, [],
+    `top = top->next — ย้าย top ไป Node ถัดไป`, [24],
     { [target.id]: 'removing' },
     { topId: arr[1]?.id || null, tempId: target.id }, undefined, 'ย้าย top'));
 
   const newArr = arr.slice(1);
   steps.push(spBase('pop', newArr,
-    `delete temp — ลบ ${target.value} สำเร็จ`, [],
+    `delete temp — ลบ ${target.value} สำเร็จ`, [25,26],
     newArr.length > 0 ? { [newArr[0].id]: 'top' } : {},
     { topId: newArr[0]?.id || null },
     `pop() → คืนค่า ${target.value} (เหลือ ${newArr.length} สมาชิก)`, 'เสร็จสิ้น'));
@@ -271,20 +271,20 @@ function spPeek(arr) {
   const steps = [];
 
   steps.push(spBase('peek', arr,
-    `เริ่ม peek() — ตรวจ empty`, [],
+    `เริ่ม peek() — ตรวจ empty`, [18],
     arr.length > 0 ? { [arr[0].id]: 'top' } : {},
     { topId: arr.length > 0 ? arr[0].id : null }));
 
   if (arr.length === 0) {
     steps.push(spBase('peek', arr,
-      `top == nullptr → Stack is empty`, [],
+      `top == nullptr → Stack is empty`, [19,20],
       {}, { topId: null }, `Stack Underflow — สแต็กว่าง`, 'Underflow'));
     return steps;
   }
 
   const target = arr[0];
   steps.push(spBase('peek', arr,
-    `คืน top->data = ${target.value}  (ไม่ได้ลบ แค่อ่านค่าบนสุด)`, [],
+    `คืน top->data = ${target.value}  (ไม่ได้ลบ แค่อ่านค่าบนสุด)`, [22],
     { [target.id]: 'peeked' },
     { topId: target.id }, `peek() → ${target.value}`, 'เสร็จสิ้น'));
 

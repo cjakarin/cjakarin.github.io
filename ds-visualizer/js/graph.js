@@ -167,7 +167,7 @@ function dijkstraSteps(graph, source) {
   });
 
   steps.push(graphBase('init',
-    `เริ่ม Dijkstra จาก source = ${graph.nodes[source]} — ตั้ง dist[source] = 0, อื่นๆ = ∞`, [], baseState(), `dist[${graph.nodes[source]}] = 0`, 'เริ่มต้น'));
+    `เริ่ม Dijkstra จาก source = ${graph.nodes[source]} — ตั้ง dist[source] = 0, อื่นๆ = ∞`, [12,17], baseState(), `dist[${graph.nodes[source]}] = 0`, 'เริ่มต้น'));
 
   while (visited.size < N) {
     // Find unvisited node with min dist
@@ -185,16 +185,20 @@ function dijkstraSteps(graph, source) {
     visited.add(u);
 
     steps.push(graphBase('pick',
-      `เลือก node ${graph.nodes[u]} (dist=${dist[u] === Infinity ? '∞' : dist[u]}) — ค่าน้อยสุดใน unvisited`, [],
+      `เลือก node ${graph.nodes[u]} (dist=${dist[u] === Infinity ? '∞' : dist[u]}) — ค่าน้อยสุดใน unvisited`, [23,24],
       { ...baseState(), current: u },
       undefined, 'เลือก min'));
 
     // Relax all neighbors
+    steps.push(graphBase('finalize',
+      `mark ${graph.nodes[u]} เป็น visited (dist=${dist[u]} สั้นสุดแล้ว)`, [28],
+      baseState(),
+      undefined, 'finalize'));
     for (const { to, w } of adj[u]) {
       if (visited.has(to)) continue;
 
       steps.push(graphBase('relax',
-        `พิจารณา edge ${graph.nodes[u]} → ${graph.nodes[to]} (w=${w})  เทียบ dist[${graph.nodes[to]}]=${dist[to] === Infinity ? '∞' : dist[to]} กับ ${dist[u]} + ${w} = ${dist[u] + w}`, [],
+        `พิจารณา edge ${graph.nodes[u]} → ${graph.nodes[to]} (w=${w})  เทียบ dist[${graph.nodes[to]}]=${dist[to] === Infinity ? '∞' : dist[to]} กับ ${dist[u]} + ${w} = ${dist[u] + w}`, [31,33],
         { ...baseState(), current: u, highlightEdge: [u, to] },
         undefined, 'พิจารณา edge'));
 
@@ -205,21 +209,18 @@ function dijkstraSteps(graph, source) {
         inQueue.add(to);
 
         steps.push(graphBase('update',
-          `${dist[u]} + ${w} = ${dist[to]} < ${oldDist === Infinity ? '∞' : oldDist} → อัปเดต dist[${graph.nodes[to]}] = ${dist[to]}, parent[${graph.nodes[to]}] = ${graph.nodes[u]}`, [],
+          `${dist[u]} + ${w} = ${dist[to]} < ${oldDist === Infinity ? '∞' : oldDist} → อัปเดต dist[${graph.nodes[to]}] = ${dist[to]}, parent[${graph.nodes[to]}] = ${graph.nodes[u]}`, [34,35],
           { ...baseState(), current: u, highlightEdge: [u, to] },
           `dist[${graph.nodes[to]}] = ${dist[to]}`, 'อัปเดต dist'));
       } else {
         steps.push(graphBase('skip',
-          `${dist[u]} + ${w} = ${dist[u] + w} >= ${dist[to] === Infinity ? '∞' : dist[to]} → ไม่อัปเดต`, [],
+          `${dist[u]} + ${w} = ${dist[u] + w} >= ${dist[to] === Infinity ? '∞' : dist[to]} → ไม่อัปเดต`, [33],
           { ...baseState(), current: u, highlightEdge: [u, to] },
           undefined, 'ข้าม'));
       }
     }
 
-    steps.push(graphBase('finalize',
-      `mark ${graph.nodes[u]} เป็น visited (dist=${dist[u]} สั้นสุดแล้ว)`, [],
-      baseState(),
-      undefined, 'finalize'));
+
   }
 
   // Build result path string
@@ -241,7 +242,7 @@ function dijkstraSteps(graph, source) {
 
   steps.push(graphBase('done',
     `Dijkstra เสร็จสิ้น — ระยะสั้นสุดจาก ${graph.nodes[source]}`,
-    [],
+    [19],
     baseState(),
     `Results:\n${paths.join('\n')}`, 'เสร็จสิ้น'));
 
@@ -271,7 +272,7 @@ function primSteps(graph, source = 0) {
   });
 
   steps.push(graphBase('init',
-    `เริ่ม Prim จาก source = ${graph.nodes[source]} — key[source] = 0, อื่นๆ = ∞`, [], baseState(), undefined, 'เริ่มต้น'));
+    `เริ่ม Prim จาก source = ${graph.nodes[source]} — key[source] = 0, อื่นๆ = ∞`, [13,17], baseState(), undefined, 'เริ่มต้น'));
 
   while (inMST.size < N) {
     // Find min key not in MST
@@ -291,7 +292,7 @@ function primSteps(graph, source = 0) {
     }
 
     steps.push(graphBase('pick',
-      `เลือก node ${graph.nodes[u]} (key=${key[u]}) — น้อยสุดที่ยังไม่อยู่ใน MST${parent[u] !== -1 ? ` เพิ่ม edge ${graph.nodes[parent[u]]}→${graph.nodes[u]} เข้า MST` : ' (root ของ MST)'}`, [],
+      `เลือก node ${graph.nodes[u]} (key=${key[u]}) — น้อยสุดที่ยังไม่อยู่ใน MST${parent[u] !== -1 ? ` เพิ่ม edge ${graph.nodes[parent[u]]}→${graph.nodes[u]} เข้า MST` : ' (root ของ MST)'}`, [22,23,27],
       { ...baseState(), current: u, highlightEdge: parent[u] !== -1 ? [parent[u], u] : null },
       undefined, 'เพิ่มใน MST'));
 
@@ -300,7 +301,7 @@ function primSteps(graph, source = 0) {
       if (!inMST.has(to)) {
         const oldKey = key[to];
         steps.push(graphBase('relax',
-          `พิจารณา edge ${graph.nodes[u]} → ${graph.nodes[to]} (w=${w})  เทียบกับ key[${graph.nodes[to]}]=${oldKey === Infinity ? '∞' : oldKey}`, [],
+          `พิจารณา edge ${graph.nodes[u]} → ${graph.nodes[to]} (w=${w})  เทียบกับ key[${graph.nodes[to]}]=${oldKey === Infinity ? '∞' : oldKey}`, [29,30],
           { ...baseState(), current: u, highlightEdge: [u, to] },
           undefined, 'พิจารณา edge'));
 
@@ -308,7 +309,7 @@ function primSteps(graph, source = 0) {
           key[to] = w;
           parent[to] = u;
           steps.push(graphBase('update',
-            `${w} < ${oldKey === Infinity ? '∞' : oldKey} → อัปเดต key[${graph.nodes[to]}] = ${w}, parent = ${graph.nodes[u]}`, [],
+            `${w} < ${oldKey === Infinity ? '∞' : oldKey} → อัปเดต key[${graph.nodes[to]}] = ${w}, parent = ${graph.nodes[u]}`, [31,32],
             { ...baseState(), current: u, highlightEdge: [u, to] },
             `key[${graph.nodes[to]}] = ${w}`, 'อัปเดต key'));
         }
@@ -323,7 +324,7 @@ function primSteps(graph, source = 0) {
 
   steps.push(graphBase('done',
     `Prim เสร็จสิ้น — MST มี ${mstEdges.length} edges, total weight = ${totalWeight}`,
-    [],
+    [19],
     baseState(),
     `MST edges:\n${mstEdges.map(([u, v]) => `${graph.nodes[u]}—${graph.nodes[v]}`).join('\n')}\n\nTotal weight: ${totalWeight}`,
     'เสร็จสิ้น'));
@@ -361,7 +362,7 @@ function kruskalSteps(graph) {
   let edgeIdx = 0;
 
   steps.push(graphBase('init',
-    `เริ่ม Kruskal — เรียง edges ตาม weight น้อยไปมาก  แล้ววนพิจารณาทีละ edge`, [], {
+    `เริ่ม Kruskal — เรียง edges ตาม weight น้อยไปมาก  แล้ววนพิจารณาทีละ edge`, [25,26], {
       visited: [],
       inQueue: [],
       current: null,
@@ -378,7 +379,7 @@ function kruskalSteps(graph) {
     const { u, v, w } = edge;
 
     steps.push(graphBase('consider',
-      `พิจารณา edge ${graph.nodes[u]}—${graph.nodes[v]} (w=${w}) — เช็คว่าเพิ่มแล้วเกิด cycle หรือไม่ (ด้วย DSU find)`, [],
+      `พิจารณา edge ${graph.nodes[u]}—${graph.nodes[v]} (w=${w}) — เช็คว่าเพิ่มแล้วเกิด cycle หรือไม่ (ด้วย DSU find)`, [29,30],
       {
         visited: [],
         inQueue: [],
@@ -397,7 +398,7 @@ function kruskalSteps(graph) {
       union(u, v);
       mstEdges.push([u, v]);
       steps.push(graphBase('accept',
-        `find(${graph.nodes[u]}) ≠ find(${graph.nodes[v]}) → ไม่เกิด cycle → เพิ่ม edge เข้า MST  (ตอนนี้มี ${mstEdges.length}/${N - 1} edges)`, [],
+        `find(${graph.nodes[u]}) ≠ find(${graph.nodes[v]}) → ไม่เกิด cycle → เพิ่ม edge เข้า MST  (ตอนนี้มี ${mstEdges.length}/${N - 1} edges)`, [31,32,33],
         {
           visited: [],
           inQueue: [],
@@ -412,7 +413,7 @@ function kruskalSteps(graph) {
         `+ edge ${graph.nodes[u]}—${graph.nodes[v]} (w=${w})`, 'เพิ่มใน MST'));
     } else {
       steps.push(graphBase('reject',
-        `find(${graph.nodes[u]}) == find(${graph.nodes[v]}) → เกิด cycle → ข้าม edge นี้`, [],
+        `find(${graph.nodes[u]}) == find(${graph.nodes[v]}) → เกิด cycle → ข้าม edge นี้`, [30],
         {
           visited: [],
           inQueue: [],
@@ -437,7 +438,7 @@ function kruskalSteps(graph) {
 
   steps.push(graphBase('done',
     `Kruskal เสร็จสิ้น — MST มี ${mstEdges.length} edges, total weight = ${totalWeight}`,
-    [],
+    [37],
     {
       visited: [],
       inQueue: [],
@@ -796,7 +797,7 @@ function bfsSteps(graph, source) {
   });
 
   steps.push(graphBase('init',
-    `เริ่ม BFS จาก source = ${graph.nodes[source]} — enqueue source, mark visited`, [], baseState(),
+    `เริ่ม BFS จาก source = ${graph.nodes[source]} — enqueue source, mark visited`, [13,14], baseState(),
     `queue = [${graph.nodes[source]}]\nvisited = {${graph.nodes[source]}}`,
     'เริ่มต้น'));
 
@@ -805,7 +806,7 @@ function bfsSteps(graph, source) {
     order.push(u);
 
     steps.push(graphBase('dequeue',
-      `dequeue: เอา ${graph.nodes[u]} ออกจาก queue → ประมวลผล (เยี่ยม ${graph.nodes[u]})`, [],
+      `dequeue: เอา ${graph.nodes[u]} ออกจาก queue → ประมวลผล (เยี่ยม ${graph.nodes[u]})`, [17,18,19],
       { ...baseState(), current: u },
       undefined, 'dequeue'));
 
@@ -816,7 +817,7 @@ function bfsSteps(graph, source) {
         parent[to] = u;
 
         steps.push(graphBase('visit',
-          `เพื่อนบ้าน ${graph.nodes[to]} ยังไม่ visited → mark visited + enqueue (ผ่าน edge ${graph.nodes[u]}—${graph.nodes[to]})`, [],
+          `เพื่อนบ้าน ${graph.nodes[to]} ยังไม่ visited → mark visited + enqueue (ผ่าน edge ${graph.nodes[u]}—${graph.nodes[to]})`, [23,24],
           {
             ...baseState(),
             current: u,
@@ -826,7 +827,7 @@ function bfsSteps(graph, source) {
           'visit'));
       } else {
         steps.push(graphBase('skip',
-          `เพื่อนบ้าน ${graph.nodes[to]} visited แล้ว → ข้าม`, [],
+          `เพื่อนบ้าน ${graph.nodes[to]} visited แล้ว → ข้าม`, [22],
           { ...baseState(), current: u, highlightEdge: [u, to] },
           undefined, 'ข้าม'));
       }
@@ -835,7 +836,7 @@ function bfsSteps(graph, source) {
 
   steps.push(graphBase('done',
     `BFS เสร็จสิ้น — เยี่ยมครบ ${visited.size} node`,
-    [],
+    [16],
     baseState(),
     `Visit order: ${order.map((i) => graph.nodes[i]).join(' → ')}`,
     'เสร็จสิ้น'));
@@ -869,7 +870,7 @@ function dfsSteps(graph, source) {
 
   stack.push(source);
   steps.push(graphBase('init',
-    `เริ่ม DFS จาก source = ${graph.nodes[source]} — push source ลง stack`, [], baseState(),
+    `เริ่ม DFS จาก source = ${graph.nodes[source]} — push source ลง stack`, [12], baseState(),
     `stack = [${graph.nodes[source]}]`, 'เริ่มต้น'));
 
   while (stack.length > 0) {
@@ -877,7 +878,7 @@ function dfsSteps(graph, source) {
 
     if (visited.has(u)) {
       steps.push(graphBase('skip',
-        `${graph.nodes[u]} visited แล้ว → ข้าม (pop ทิ้ง)`, [],
+        `${graph.nodes[u]} visited แล้ว → ข้าม (pop ทิ้ง)`, [18],
         { ...baseState(), current: u },
         undefined, 'ข้าม'));
       continue;
@@ -887,7 +888,7 @@ function dfsSteps(graph, source) {
     order.push(u);
 
     steps.push(graphBase('visit',
-      `pop ${graph.nodes[u]} จาก stack → mark visited → ประมวลผล`, [],
+      `pop ${graph.nodes[u]} จาก stack → mark visited → ประมวลผล`, [15,16,19,20],
       { ...baseState(), current: u },
       `+ visit ${graph.nodes[u]}\nstack = [${stack.map((i) => graph.nodes[i]).join(',')}]`,
       'visit'));
@@ -899,13 +900,13 @@ function dfsSteps(graph, source) {
         if (parent[to] === -1) parent[to] = u;
         stack.push(to);
         steps.push(graphBase('push',
-          `push ${graph.nodes[to]} ลง stack (เพื่อนบ้านของ ${graph.nodes[u]} ที่ยังไม่ visited)`, [],
+          `push ${graph.nodes[to]} ลง stack (เพื่อนบ้านของ ${graph.nodes[u]} ที่ยังไม่ visited)`, [26],
           { ...baseState(), current: u, highlightEdge: [u, to] },
           `+ push ${graph.nodes[to]}\nstack = [${stack.map((i) => graph.nodes[i]).join(',')}]`,
           'push'));
       } else if (stack.includes(to)) {
         steps.push(graphBase('skip',
-          `${graph.nodes[to]} อยู่ใน stack แล้ว → ไม่ push ซ้ำ`, [],
+          `${graph.nodes[to]} อยู่ใน stack แล้ว → ไม่ push ซ้ำ`, [25],
           { ...baseState(), current: u, highlightEdge: [u, to] },
           undefined, 'ข้าม'));
       }
@@ -914,7 +915,7 @@ function dfsSteps(graph, source) {
 
   steps.push(graphBase('done',
     `DFS เสร็จสิ้น — เยี่ยมครบ ${visited.size} node`,
-    [],
+    [14],
     baseState(),
     `Visit order: ${order.map((i) => graph.nodes[i]).join(' → ')}`,
     'เสร็จสิ้น'));
@@ -1043,7 +1044,7 @@ function topoSteps(graph) {
   const order = [];
 
   steps.push(graphBase('init',
-    `เริ่ม Topological Sort (Kahn's) — หา nodes ที่มี in-degree = 0 (ไม่มี edge เข้า) ใส่ queue  ${queue.map((i) => graph.nodes[i]).join(', ')}`, [], baseState(queue, order),
+    `เริ่ม Topological Sort (Kahn's) — หา nodes ที่มี in-degree = 0 (ไม่มี edge เข้า) ใส่ queue  ${queue.map((i) => graph.nodes[i]).join(', ')}`, [13,14], baseState(queue, order),
     `In-degree: ${inDegree.map((d, i) => `${graph.nodes[i]}=${d}`).join(', ')}\n` +
     `Queue (in-deg=0): [${queue.map((i) => graph.nodes[i]).join(',')}]`,
     'เริ่มต้น'));
@@ -1053,7 +1054,7 @@ function topoSteps(graph) {
     order.push(u);
 
     steps.push(graphBase('dequeue',
-      `dequeue ${graph.nodes[u]} → เพิ่มเข้า result order (ลำดับที่ ${order.length})`, [],
+      `dequeue ${graph.nodes[u]} → เพิ่มเข้า result order (ลำดับที่ ${order.length})`, [19,20],
       { ...baseState(queue, order), current: u },
       `+ add ${graph.nodes[u]} to order\nOrder: ${order.map((i) => graph.nodes[i]).join(' → ')}`,
       'dequeue'));
@@ -1062,7 +1063,7 @@ function topoSteps(graph) {
     for (const v of adj[u]) {
       inDegree[v]--;
       steps.push(graphBase('relax',
-        `ลด in-degree ของ ${graph.nodes[v]} (จาก ${inDegree[v] + 1} → ${inDegree[v]}) เพราะ edge ${graph.nodes[u]}→${graph.nodes[v]} ถูกตัด`, [],
+        `ลด in-degree ของ ${graph.nodes[v]} (จาก ${inDegree[v] + 1} → ${inDegree[v]}) เพราะ edge ${graph.nodes[u]}→${graph.nodes[v]} ถูกตัด`, [23],
         { ...baseState(queue, order), current: u, highlightEdge: [u, v] },
         `${graph.nodes[v]}.in-deg = ${inDegree[v]}`,
         'ลด in-degree'));
@@ -1070,7 +1071,7 @@ function topoSteps(graph) {
       if (inDegree[v] === 0) {
         queue.push(v);
         steps.push(graphBase('enqueue',
-          `${graph.nodes[v]}.in-deg = 0 → enqueue (พร้อมประมวลผล)`, [],
+          `${graph.nodes[v]}.in-deg = 0 → enqueue (พร้อมประมวลผล)`, [24],
           { ...baseState(queue, order), current: u, highlightEdge: [u, v] },
           `+ enqueue ${graph.nodes[v]}\nQueue: [${queue.map((i) => graph.nodes[i]).join(',')}]`,
           'enqueue'));
@@ -1080,13 +1081,13 @@ function topoSteps(graph) {
 
   if (order.length < N) {
     steps.push(graphBase('done',
-      `⚠ Cycle detected! เยี่ยมได้แค่ ${order.length}/${N} node → graph ไม่ใช่ DAG`, [],
+      `⚠ Cycle detected! เยี่ยมได้แค่ ${order.length}/${N} node → graph ไม่ใช่ DAG`, [29],
       baseState(queue, order),
       `Cycle detected — ไม่สามารถ topological sort ได้\nVisited: ${order.map((i) => graph.nodes[i]).join(' → ')}`,
       'Cycle'));
   } else {
     steps.push(graphBase('done',
-      `Topological Sort เสร็จสิ้น — ลำดับที่ถูกต้อง ${order.length} node`, [],
+      `Topological Sort เสร็จสิ้น — ลำดับที่ถูกต้อง ${order.length} node`, [30],
       baseState(queue, order),
       `Topological order:\n${order.map((i) => graph.nodes[i]).join(' → ')}`,
       'เสร็จสิ้น'));
@@ -1141,7 +1142,7 @@ function bellmanFordSteps(graph, source) {
   });
 
   steps.push(graphBase('init',
-    `เริ่ม Bellman-Ford จาก source = ${graph.nodes[source]} — dist[source]=0, อื่นๆ = ∞  จะ relax ทุก edge ${N - 1} รอบ`, [], baseState(),
+    `เริ่ม Bellman-Ford จาก source = ${graph.nodes[source]} — dist[source]=0, อื่นๆ = ∞  จะ relax ทุก edge ${N - 1} รอบ`, [13,14], baseState(),
     `dist: ${graph.nodes.map((n, i) => `${n}=${dist[i] === Infinity ? '∞' : dist[i]}`).join(', ')}\n` +
     `จะวน ${N - 1} รอบ (V-1 ครั้ง)`,
     'เริ่มต้น'));
@@ -1149,7 +1150,7 @@ function bellmanFordSteps(graph, source) {
   // V-1 iterations
   for (let iter = 1; iter <= N - 1; iter++) {
     steps.push(graphBase('iter',
-      `=== รอบที่ ${iter}/${N - 1} === — วนพิจารณาทุก edge เพื่อ relax`, [],
+      `=== รอบที่ ${iter}/${N - 1} === — วนพิจารณาทุก edge เพื่อ relax`, [17],
       baseState(),
       undefined, `รอบที่ ${iter}`));
 
@@ -1159,7 +1160,7 @@ function bellmanFordSteps(graph, source) {
       const oldDist = dist[v];
 
       steps.push(graphBase('relax',
-        `พิจารณา edge ${graph.nodes[u]}→${graph.nodes[v]} (w=${w})  เทียบ dist[${graph.nodes[v]}]=${dist[v] === Infinity ? '∞' : dist[v]} กับ dist[${graph.nodes[u]}]+${w}=${dist[u] === Infinity ? '∞' : dist[u] + w}`, [],
+        `พิจารณา edge ${graph.nodes[u]}→${graph.nodes[v]} (w=${w})  เทียบ dist[${graph.nodes[v]}]=${dist[v] === Infinity ? '∞' : dist[v]} กับ dist[${graph.nodes[u]}]+${w}=${dist[u] === Infinity ? '∞' : dist[u] + w}`, [19,20],
         baseState(u, [u, v]),
         undefined, 'พิจารณา edge'));
 
@@ -1168,13 +1169,13 @@ function bellmanFordSteps(graph, source) {
         parent[v] = u;
         anyUpdate = true;
         steps.push(graphBase('update',
-          `${dist[u]} + ${w} = ${dist[v]} < ${oldDist === Infinity ? '∞' : oldDist} → อัปเดต dist[${graph.nodes[v]}] = ${dist[v]}`, [],
+          `${dist[u]} + ${w} = ${dist[v]} < ${oldDist === Infinity ? '∞' : oldDist} → อัปเดต dist[${graph.nodes[v]}] = ${dist[v]}`, [21],
           baseState(u, [u, v]),
           `dist[${graph.nodes[v]}] = ${dist[v]}`,
           'อัปเดต'));
       } else {
         steps.push(graphBase('skip',
-          `ไม่อัปเดต (${dist[u] === Infinity ? '∞' : dist[u]} + ${w} = ${dist[u] === Infinity ? '∞' : dist[u] + w} >= ${dist[v] === Infinity ? '∞' : dist[v]})`, [],
+          `ไม่อัปเดต (${dist[u] === Infinity ? '∞' : dist[u]} + ${w} = ${dist[u] === Infinity ? '∞' : dist[u] + w} >= ${dist[v] === Infinity ? '∞' : dist[v]})`, [19,20],
           baseState(u, [u, v]),
           undefined, 'ข้าม'));
       }
@@ -1183,7 +1184,7 @@ function bellmanFordSteps(graph, source) {
     if (!anyUpdate) {
       steps.push(graphBase('iter-done',
         `รอบนี้ไม่มีการอัปเดต → หยุดก่อน (shortest path เสถียรแล้ว)`,
-        [],
+        [23],
         baseState(),
         `หยุดที่รอบ ${iter} — ไม่มี update`,
         'หยุดก่อน'));
@@ -1193,7 +1194,7 @@ function bellmanFordSteps(graph, source) {
 
   // Check for negative cycle (extra iteration)
   steps.push(graphBase('check',
-    `ตรวจ negative cycle — วนรอบที่ ${N} ถ้ายังมี update แปลว่ามี negative cycle`, [],
+    `ตรวจ negative cycle — วนรอบที่ ${N} ถ้ายังมี update แปลว่ามี negative cycle`, [27,28],
     baseState(),
     undefined, 'ตรวจ cycle'));
 
@@ -1203,7 +1204,7 @@ function bellmanFordSteps(graph, source) {
     if (dist[u] !== Infinity && dist[u] + w < dist[v]) {
       hasNegCycle = true;
       steps.push(graphBase('neg-cycle',
-        `⚠ พบ negative cycle! edge ${graph.nodes[u]}→${graph.nodes[v]} ยัง relax ได้อีก → ไม่มี shortest path`, [],
+        `⚠ พบ negative cycle! edge ${graph.nodes[u]}→${graph.nodes[v]} ยัง relax ได้อีก → ไม่มี shortest path`, [30],
         baseState(u, [u, v]),
         `Negative cycle detected!`,
         'Negative cycle'));
@@ -1231,7 +1232,7 @@ function bellmanFordSteps(graph, source) {
 
     steps.push(graphBase('done',
       `Bellman-Ford เสร็จสิ้น — ไม่พบ negative cycle`,
-      [],
+      [33],
       baseState(),
       `Shortest paths from ${graph.nodes[source]}:\n${paths.join('\n')}`,
       'เสร็จสิ้น'));
@@ -1276,7 +1277,7 @@ function astarSteps(graph, source, goal) {
   });
 
   steps.push(graphBase('init',
-    `เริ่ม A* จาก ${graph.nodes[source]} → ${graph.nodes[goal]}  f(n) = g(n) + h(n)  g(${graph.nodes[source]})=0, h(${graph.nodes[source]})=${h[source]}, f=${fScore[source]}`, [], baseState(),
+    `เริ่ม A* จาก ${graph.nodes[source]} → ${graph.nodes[goal]}  f(n) = g(n) + h(n)  g(${graph.nodes[source]})=0, h(${graph.nodes[source]})=${h[source]}, f=${fScore[source]}`, [20,21,27], baseState(),
     `Heuristic h(n):\n${graph.nodes.map((n, i) => `  ${n}: ${h[i]}`).join('\n')}\n\n` +
     `Open set: [${graph.nodes[source]}] (f=${fScore[source]})`,
     'เริ่มต้น'));
@@ -1295,7 +1296,7 @@ function astarSteps(graph, source, goal) {
         path.unshift(graph.nodes[cur]);
       }
       steps.push(graphBase('done',
-        `🎯 ถึง goal ${graph.nodes[goal]}! A* เสร็จสิ้น — พบ shortest path ความยาว ${dist[goal]}`, [],
+        `🎯 ถึง goal ${graph.nodes[goal]}! A* เสร็จสิ้น — พบ shortest path ความยาว ${dist[goal]}`, [33,51,52],
         baseState(u),
         `Path: ${path.join(' → ')}\nTotal cost: ${dist[goal]}\n` +
         `เยี่ยม ${closedSet.size + 1} node (vs Dijkstra ที่เยี่ยมทุก node)`,
@@ -1305,7 +1306,7 @@ function astarSteps(graph, source, goal) {
 
     closedSet.add(u);
     steps.push(graphBase('pick',
-      `เลือก ${graph.nodes[u]} (f=${fScore[u]} = g=${dist[u]} + h=${h[u]}) — น้อยสุดใน open set`, [],
+      `เลือก ${graph.nodes[u]} (f=${fScore[u]} = g=${dist[u]} + h=${h[u]}) — น้อยสุดใน open set`, [32,35],
       baseState(u),
       `+ visit ${graph.nodes[u]}\nOpen: [${openSet.map((i) => graph.nodes[i]).join(',')}]`,
       'เลือก f น้อยสุด'));
@@ -1313,7 +1314,7 @@ function astarSteps(graph, source, goal) {
     for (const { to, w } of adj[u]) {
       if (closedSet.has(to)) {
         steps.push(graphBase('skip',
-          `${graph.nodes[to]} อยู่ใน closed set → ข้าม`, [],
+          `${graph.nodes[to]} อยู่ใน closed set → ข้าม`, [38],
           { ...baseState(u), highlightEdge: [u, to] },
           undefined, 'ข้าม'));
         continue;
@@ -1321,7 +1322,7 @@ function astarSteps(graph, source, goal) {
 
       const tentativeG = dist[u] + w;
       steps.push(graphBase('relax',
-        `พิจารณา edge ${graph.nodes[u]}—${graph.nodes[to]} (w=${w})  tentative g(${graph.nodes[to]}) = ${dist[u]} + ${w} = ${tentativeG}`, [],
+        `พิจารณา edge ${graph.nodes[u]}—${graph.nodes[to]} (w=${w})  tentative g(${graph.nodes[to]}) = ${dist[u]} + ${w} = ${tentativeG}`, [39,40],
         { ...baseState(u), highlightEdge: [u, to] },
         undefined, 'พิจารณา'));
 
@@ -1333,13 +1334,13 @@ function astarSteps(graph, source, goal) {
         if (!openSet.includes(to)) openSet.push(to);
 
         steps.push(graphBase('update',
-          `${tentativeG} < ${oldG === Infinity ? '∞' : oldG} → อัปเดต g(${graph.nodes[to]})=${tentativeG}, f=${fScore[to]} (${tentativeG}+${h[to]})  เพิ่ม ${graph.nodes[to]} เข้า open set`, [],
+          `${tentativeG} < ${oldG === Infinity ? '∞' : oldG} → อัปเดต g(${graph.nodes[to]})=${tentativeG}, f=${fScore[to]} (${tentativeG}+${h[to]})  เพิ่ม ${graph.nodes[to]} เข้า open set`, [41,42,43,44],
           { ...baseState(u), highlightEdge: [u, to] },
           `g(${graph.nodes[to]})=${tentativeG}, f=${fScore[to]}\nOpen: [${openSet.map((i) => `${graph.nodes[i]}(f=${fScore[i]})`).join(',')}]`,
           'อัปเดต'));
       } else {
         steps.push(graphBase('skip',
-          `${tentativeG} >= ${dist[to] === Infinity ? '∞' : dist[to]} → ไม่อัปเดต`, [],
+          `${tentativeG} >= ${dist[to] === Infinity ? '∞' : dist[to]} → ไม่อัปเดต`, [40],
           { ...baseState(u), highlightEdge: [u, to] },
           undefined, 'ข้าม'));
       }
@@ -1348,7 +1349,7 @@ function astarSteps(graph, source, goal) {
 
   steps.push(graphBase('done',
     `A* เสร็จสิ้น — ไม่พบ path ไป goal ${graph.nodes[goal]}`,
-    [],
+    [54],
     baseState(),
     `No path to ${graph.nodes[goal]}`,
     'เสร็จสิ้น'));

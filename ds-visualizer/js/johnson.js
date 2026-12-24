@@ -42,7 +42,7 @@ function johnsonSteps() {
 
   // ===== Phase 0: Show initial graph =====
   steps.push(johnsonBase('init',
-    `เริ่ม Johnson's Algorithm — ${J_N} nodes, ${JOHNSON_GRAPH.edges.length} directed edges (มี negative edges แต่ไม่มี negative cycle)`, [], {
+    `เริ่ม Johnson's Algorithm — ${J_N} nodes, ${JOHNSON_GRAPH.edges.length} directed edges (มี negative edges แต่ไม่มี negative cycle)`, [64], {
       h: Array.from({ length: J_N }, () => null),
       reweightedEdges: null,
       algoPhase: 'initial',
@@ -57,7 +57,7 @@ function johnsonSteps() {
   // ===== Phase 1: Add virtual source S + Bellman-Ford =====
   // S = index J_N (virtual), connected to all nodes with weight 0
   steps.push(johnsonBase('add-source',
-    `เฟส 1: เพิ่ม virtual source S เชื่อมทุก node ด้วย edge weight=0`, [], {
+    `เฟส 1: เพิ่ม virtual source S เชื่อมทุก node ด้วย edge weight=0`, [16,17], {
       h: Array.from({ length: J_N }, () => J_INF),
       reweightedEdges: null,
       algoPhase: 'bellman',
@@ -82,7 +82,7 @@ function johnsonSteps() {
   for (let iter = 1; iter <= J_N; iter++) {
     let anyUpdate = false;
     steps.push(johnsonBase('bellman-iter',
-      `เฟส 1 — Bellman-Ford รอบที่ ${iter}/${J_N}: วน relax ทุก edge`, [], {
+      `เฟส 1 — Bellman-Ford รอบที่ ${iter}/${J_N}: วน relax ทุก edge`, [20], {
         h: bellmanDist.slice(0, J_N),
         reweightedEdges: null,
         algoPhase: 'bellman',
@@ -103,7 +103,7 @@ function johnsonSteps() {
         const uLabel = u === J_N ? 'S' : JOHNSON_GRAPH.nodes[u];
         const vLabel = v === J_N ? 'S' : JOHNSON_GRAPH.nodes[v];
         steps.push(johnsonBase('bellman-relax',
-          `relax ${uLabel}→${vLabel} (w=${w})${isVirtual ? ' [virtual]' : ''}: ${bellmanDist[u]} + ${w} = ${bellmanDist[v]} < ${oldDist === J_INF ? '∞' : oldDist} → อัปเดต h(${vLabel}) = ${bellmanDist[v]}`, [], {
+          `relax ${uLabel}→${vLabel} (w=${w})${isVirtual ? ' [virtual]' : ''}: ${bellmanDist[u]} + ${w} = ${bellmanDist[v]} < ${oldDist === J_INF ? '∞' : oldDist} → อัปเดต h(${vLabel}) = ${bellmanDist[v]}`, [isVirtual ? 23 : 29], {
             h: bellmanDist.slice(0, J_N),
             reweightedEdges: null,
             algoPhase: 'bellman',
@@ -122,7 +122,7 @@ function johnsonSteps() {
     if (!anyUpdate) {
       steps.push(johnsonBase('bellman-done',
         `รอบ ${iter} ไม่มี update → Bellman-Ford เสถียรแล้ว`,
-        [], {
+        [41], {
           h: bellmanDist.slice(0, J_N),
           reweightedEdges: null,
           algoPhase: 'bellman',
@@ -147,7 +147,7 @@ function johnsonSteps() {
 
   if (hasNegCycle) {
     steps.push(johnsonBase('neg-cycle',
-      `⚠ พบ negative cycle! ไม่สามารถหา shortest path ได้`, [], {
+      `⚠ พบ negative cycle! ไม่สามารถหา shortest path ได้`, [38], {
         h: bellmanDist.slice(0, J_N),
         reweightedEdges: null,
         algoPhase: 'bellman',
@@ -164,7 +164,7 @@ function johnsonSteps() {
   const h = bellmanDist.slice(0, J_N);
   steps.push(johnsonBase('bellman-result',
     `เฟส 1 เสร็จ — ไม่พบ negative cycle  ได้ h(v) = shortest dist จาก S:\n${JOHNSON_GRAPH.nodes.map((n, i) => `  h(${n}) = ${h[i]}`).join('\n')}`,
-    [], {
+    [66], {
       h: h.slice(),
       reweightedEdges: null,
       algoPhase: 'bellman',
@@ -178,7 +178,7 @@ function johnsonSteps() {
 
   // ===== Phase 2: Reweight edges =====
   steps.push(johnsonBase('reweight-start',
-    `เฟส 2: Reweight edges — w'(u,v) = w(u,v) + h(u) - h(v)  ทำให้ทุก weight ≥ 0`, [], {
+    `เฟส 2: Reweight edges — w'(u,v) = w(u,v) + h(u) - h(v)  ทำให้ทุก weight ≥ 0`, [69], {
       h: h.slice(),
       reweightedEdges: null,
       algoPhase: 'reweight',
@@ -195,7 +195,7 @@ function johnsonSteps() {
     const newW = w + h[u] - h[v];
     reweightedEdges.push({ u, v, w: newW, origW: w });
     steps.push(johnsonBase('reweight-edge',
-      `w'(${JOHNSON_GRAPH.nodes[u]},${JOHNSON_GRAPH.nodes[v]}) = ${w} + h(${JOHNSON_GRAPH.nodes[u]})=${h[u]} - h(${JOHNSON_GRAPH.nodes[v]})=${h[v]} = ${newW} ${newW >= 0 ? '✓ (≥ 0)' : '✗ (< 0!)'}`, [], {
+      `w'(${JOHNSON_GRAPH.nodes[u]},${JOHNSON_GRAPH.nodes[v]}) = ${w} + h(${JOHNSON_GRAPH.nodes[u]})=${h[u]} - h(${JOHNSON_GRAPH.nodes[v]})=${h[v]} = ${newW} ${newW >= 0 ? '✓ (≥ 0)' : '✗ (< 0!)'}`, [71,72], {
         h: h.slice(),
         reweightedEdges: reweightedEdges.map((e) => ({ ...e })),
         algoPhase: 'reweight',
@@ -211,7 +211,7 @@ function johnsonSteps() {
 
   steps.push(johnsonBase('reweight-done',
     `เฟส 2 เสร็จ — ทุก reweighted edge ≥ 0  ตอนนี้ใช้ Dijkstra ได้แล้ว`,
-    [], {
+    [72], {
       h: h.slice(),
       reweightedEdges: reweightedEdges.map((e) => ({ ...e })),
       algoPhase: 'reweight',
@@ -228,7 +228,7 @@ function johnsonSteps() {
   const finalDist = Array.from({ length: J_N }, () => Array.from({ length: J_N }, () => J_INF));
 
   steps.push(johnsonBase('dijkstra-start',
-    `เฟส 3: รัน Dijkstra จากทุก node (${J_N} ครั้ง) ด้วย reweighted edges`, [], {
+    `เฟส 3: รัน Dijkstra จากทุก node (${J_N} ครั้ง) ด้วย reweighted edges`, [77], {
       h: h.slice(),
       reweightedEdges: reweightedEdges.map((e) => ({ ...e })),
       algoPhase: 'dijkstra',
@@ -247,7 +247,7 @@ function johnsonSteps() {
     distPrime[src] = 0;
 
     steps.push(johnsonBase('dijkstra-from',
-      `Dijkstra จาก ${JOHNSON_GRAPH.nodes[src]} — ใช้ reweighted edges (ที่ไม่ติดลบ)`, [], {
+      `Dijkstra จาก ${JOHNSON_GRAPH.nodes[src]} — ใช้ reweighted edges (ที่ไม่ติดลบ)`, [46,47,49], {
         h: h.slice(),
         reweightedEdges: reweightedEdges.map((e) => ({ ...e })),
         algoPhase: 'dijkstra',
@@ -270,7 +270,7 @@ function johnsonSteps() {
       visited.add(u);
 
       steps.push(johnsonBase('dijkstra-pick',
-        `เลือก ${JOHNSON_GRAPH.nodes[u]} (dist'=${distPrime[u]}) — น้อยสุดใน unvisited → mark visited`, [], {
+        `เลือก ${JOHNSON_GRAPH.nodes[u]} (dist'=${distPrime[u]}) — น้อยสุดใน unvisited → mark visited`, [52], {
           h: h.slice(),
           reweightedEdges: reweightedEdges.map((e) => ({ ...e })),
           algoPhase: 'dijkstra',
@@ -291,7 +291,7 @@ function johnsonSteps() {
           const oldD = distPrime[to];
           distPrime[to] = distPrime[u] + w;
           steps.push(johnsonBase('dijkstra-relax',
-            `relax ${JOHNSON_GRAPH.nodes[u]}→${JOHNSON_GRAPH.nodes[to]} (w'=${w}): ${distPrime[u]} + ${w} = ${distPrime[to]} < ${oldD === J_INF ? '∞' : oldD} → อัปเดต dist'[${JOHNSON_GRAPH.nodes[to]}] = ${distPrime[to]}`, [], {
+            `relax ${JOHNSON_GRAPH.nodes[u]}→${JOHNSON_GRAPH.nodes[to]} (w'=${w}): ${distPrime[u]} + ${w} = ${distPrime[to]} < ${oldD === J_INF ? '∞' : oldD} → อัปเดต dist'[${JOHNSON_GRAPH.nodes[to]}] = ${distPrime[to]}`, [55,56,57], {
               h: h.slice(),
               reweightedEdges: reweightedEdges.map((e) => ({ ...e })),
               algoPhase: 'dijkstra',
@@ -317,7 +317,7 @@ function johnsonSteps() {
     }
 
     steps.push(johnsonBase('dijkstra-adjust',
-      `ปรับกลับสำหรับ source ${JOHNSON_GRAPH.nodes[src]}: dist(${JOHNSON_GRAPH.nodes[src]},v) = dist'(v) - h(${JOHNSON_GRAPH.nodes[src]}) + h(v)\n${JOHNSON_GRAPH.nodes.map((n, i) => `  dist(${JOHNSON_GRAPH.nodes[src]},${n}) = ${distPrime[i] === J_INF ? '∞' : distPrime[i]} - ${h[src]} + ${h[i]} = ${finalDist[src][i] === J_INF ? '∞' : finalDist[src][i]}`).join('\n')}`, [], {
+      `ปรับกลับสำหรับ source ${JOHNSON_GRAPH.nodes[src]}: dist(${JOHNSON_GRAPH.nodes[src]},v) = dist'(v) - h(${JOHNSON_GRAPH.nodes[src]}) + h(v)\n${JOHNSON_GRAPH.nodes.map((n, i) => `  dist(${JOHNSON_GRAPH.nodes[src]},${n}) = ${distPrime[i] === J_INF ? '∞' : distPrime[i]} - ${h[src]} + ${h[i]} = ${finalDist[src][i] === J_INF ? '∞' : finalDist[src][i]}`).join('\n')}`, [82], {
         h: h.slice(),
         reweightedEdges: reweightedEdges.map((e) => ({ ...e })),
         algoPhase: 'dijkstra',
@@ -343,7 +343,7 @@ function johnsonSteps() {
 
   steps.push(johnsonBase('done',
     `Johnson's Algorithm เสร็จสิ้น — ได้ all-pairs shortest path`,
-    [], {
+    [86], {
       h: h.slice(),
       reweightedEdges: reweightedEdges.map((e) => ({ ...e })),
       algoPhase: 'final',

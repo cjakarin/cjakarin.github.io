@@ -27,13 +27,13 @@ function qaEnqueue(arr, value) {
   const liveRear = arr.length - 1;
 
   steps.push(qaBase('enqueue', arr,
-    `เริ่ม enqueue(${value}) — ตรวจ overflow`, [],
+    `เริ่ม enqueue(${value}) — ตรวจ overflow`, [16],
     liveRear >= 0 ? { [arr[liveRear].id]: 'rear' } : {},
     { front: liveFront, rear: liveRear }));
 
   if (arr.length >= 100) {
     steps.push(qaBase('enqueue', arr,
-      `rear >= MAX-1 → Queue Overflow!`, [],
+      `rear >= MAX-1 → Queue Overflow!`, [17,18],
       { [arr[liveRear].id]: 'overflow' },
       { front: liveFront, rear: liveRear },
       `Queue Overflow — enqueue ล้มเหลว`, 'Overflow'));
@@ -42,18 +42,18 @@ function qaEnqueue(arr, value) {
 
   const virtualRear = liveRear + 1;
   steps.push(qaBase('enqueue', arr,
-    `ไม่ overflow → rear++ (จาก ${liveRear} เป็น ${virtualRear})`, [],
+    `ไม่ overflow → rear++ (จาก ${liveRear} เป็น ${virtualRear})`, [20],
     liveRear >= 0 ? { [arr[liveRear].id]: 'rear' } : {},
     { front: liveFront, rear: liveRear }, undefined, 'เพิ่ม rear'));
 
   const newArr = [...arr, newNode];
   steps.push(qaBase('enqueue', newArr,
-    `arr[rear] = ${value}`, [],
+    `arr[rear] = ${value}`, [20],
     { [newId]: 'new' },
     { front: liveFront, rear: virtualRear, newIdx: virtualRear }, undefined, 'เขียนค่า'));
 
   steps.push(qaBase('enqueue', newArr,
-    `enqueue(${value}) สำเร็จ  คิวมี ${newArr.length} สมาชิก`, [],
+    `enqueue(${value}) สำเร็จ  คิวมี ${newArr.length} สมาชิก`, [20],
     liveFront === virtualRear
       ? { [newId]: 'both' }
       : { [arr[liveFront].id]: 'front', [newId]: 'rear' },
@@ -70,13 +70,13 @@ function qaDequeue(arr) {
   const isEmpty = arr.length === 0;
 
   steps.push(qaBase('dequeue', arr,
-    `เริ่ม dequeue() — ตรวจ underflow (front > rear?)`, [],
+    `เริ่ม dequeue() — ตรวจ underflow (front > rear?)`, [16],
     isEmpty ? {} : (liveFront === liveRear ? { [arr[liveFront].id]: 'both' } : { [arr[liveFront].id]: 'front', [arr[liveRear].id]: 'rear' }),
     { front: liveFront, rear: liveRear }));
 
   if (isEmpty) {
     steps.push(qaBase('dequeue', arr,
-      `front > rear → Queue Underflow!`, [],
+      `front > rear → Queue Underflow!`, [17,18],
       {}, { front: liveFront, rear: liveRear },
       `Queue Underflow — dequeue ล้มเหลว`, 'Underflow'));
     return steps;
@@ -84,7 +84,7 @@ function qaDequeue(arr) {
 
   const target = arr[liveFront];
   steps.push(qaBase('dequeue', arr,
-    `val = arr[front] = ${target.value}`, [],
+    `val = arr[front] = ${target.value}`, [20],
     { [target.id]: 'peeked' },
     { front: liveFront, rear: liveRear, temp: liveFront }, undefined, 'อ่านค่า'));
 
@@ -92,12 +92,12 @@ function qaDequeue(arr) {
   const compactFront = 0;
   const compactRear = remaining.length - 1;
   steps.push(qaBase('dequeue', remaining,
-    `เลื่อนสมาชิกที่เหลือไปทางซ้าย 1 ช่อง แล้ว rear-- (จาก ${liveRear} เป็น ${compactRear})`, [],
+    `เลื่อนสมาชิกที่เหลือไปทางซ้าย 1 ช่อง แล้ว rear-- (จาก ${liveRear} เป็น ${compactRear})`, [21,22,24,25],
     remaining.reduce((roles, node) => ({ ...roles, [node.id]: 'current' }), {}),
     { front: compactFront, rear: compactRear, temp: liveFront }, undefined, 'compact array'));
 
   steps.push(qaBase('dequeue', remaining,
-    `return val (${target.value}) — คิวใหม่มี front=0, rear=${compactRear}`, [],
+    `return val (${target.value}) — คิวใหม่มี front=0, rear=${compactRear}`, [26],
     remaining.length > 0
       ? (compactFront === compactRear ? { [remaining[0].id]: 'both' } : { [remaining[0].id]: 'front', [remaining[compactRear].id]: 'rear' })
       : {},
@@ -114,13 +114,13 @@ function qaFront(arr) {
   const isEmpty = arr.length === 0;
 
   steps.push(qaBase('front', arr,
-    `เริ่ม front() — ตรวจ underflow`, [],
+    `เริ่ม front() — ตรวจ underflow`, [16],
     isEmpty ? {} : (liveFront === liveRear ? { [arr[liveFront].id]: 'both' } : { [arr[liveFront].id]: 'front', [arr[liveRear].id]: 'rear' }),
     { front: liveFront, rear: liveRear }));
 
   if (isEmpty) {
     steps.push(qaBase('front', arr,
-      `front > rear → Queue Underflow!`, [],
+      `front > rear → Queue Underflow!`, [17,18],
       {}, { front: liveFront, rear: liveRear },
       `Queue Underflow — คิวว่าง`, 'Underflow'));
     return steps;
@@ -128,7 +128,7 @@ function qaFront(arr) {
 
   const target = arr[liveFront];
   steps.push(qaBase('front', arr,
-    `คืน arr[front] = ${target.value}  (ไม่ได้ลบ แค่อ่านค่าหน้าสุด)`, [],
+    `คืน arr[front] = ${target.value}  (ไม่ได้ลบ แค่อ่านค่าหน้าสุด)`, [20],
     { [target.id]: 'peeked' },
     { front: liveFront, rear: liveRear },
     `front() → ${target.value}`, 'เสร็จสิ้น'));
@@ -251,25 +251,25 @@ function qpEnqueue(arr, value) {
   const isEmpty = arr.length === 0;
 
   steps.push(qpBase('enqueue', arr,
-    `เริ่ม enqueue(${value})`, [],
+    `เริ่ม enqueue(${value})`, [18],
     arr.length > 0
       ? (arr.length === 1 ? { [arr[0].id]: 'both' } : { [arr[0].id]: 'front', [arr[arr.length - 1].id]: 'rear' })
       : {},
     { frontId: arr[0]?.id || null, rearId: arr[arr.length - 1]?.id || null }));
 
   steps.push(qpBase('enqueue', arr,
-    `Node* newNode = new Node(${value})`, [],
+    `Node* newNode = new Node(${value})`, [19],
     { [newId]: 'new' },
     { frontId: arr[0]?.id || null, rearId: arr[arr.length - 1]?.id || null, newId }, undefined, 'สร้าง Node'));
 
   if (isEmpty) {
     const newArr = [newNode];
     steps.push(qpBase('enqueue', arr,
-      `rear == nullptr → front = rear = newNode`, [],
+      `rear == nullptr → front = rear = newNode`, [20],
       { [newId]: 'new' },
       { frontId: null, rearId: null, newId }, undefined, 'คิวว่าง'));
     steps.push(qpBase('enqueue', newArr,
-      `enqueue สำเร็จ (คิวว่าง → front = rear = newNode)`, [],
+      `enqueue สำเร็จ (คิวว่าง → front = rear = newNode)`, [21,22],
       { [newId]: 'both' },
       { frontId: newId, rearId: newId },
       `enqueue(${value}) → สำเร็จ  คิวมี 1 สมาชิก`, 'เสร็จสิ้น'));
@@ -278,13 +278,13 @@ function qpEnqueue(arr, value) {
 
   const oldRear = arr[arr.length - 1];
   steps.push(qpBase('enqueue', arr,
-    `rear->next = newNode — โยง rear เดิมเข้า newNode`, [],
+    `rear->next = newNode — โยง rear เดิมเข้า newNode`, [24],
     { [oldRear.id]: 'rear', [newId]: 'new' },
     { frontId: arr[0].id, rearId: oldRear.id, newId }, undefined, 'โยง next'));
 
   const newArr = [...arr, newNode];
   steps.push(qpBase('enqueue', newArr,
-    `rear = newNode — ย้าย rear ไป newNode`, [],
+    `rear = newNode — ย้าย rear ไป newNode`, [25],
     { [arr[0].id]: 'front', [newId]: 'rear' },
     { frontId: arr[0].id, rearId: newId },
     `enqueue(${value}) → สำเร็จ  คิวมี ${newArr.length} สมาชิก`, 'เสร็จสิ้น'));
@@ -297,7 +297,7 @@ function qpDequeue(arr) {
   const isEmpty = arr.length === 0;
 
   steps.push(qpBase('dequeue', arr,
-    `เริ่ม dequeue() — ตรวจ underflow (front == nullptr?)`, [],
+    `เริ่ม dequeue() — ตรวจ underflow (front == nullptr?)`, [19],
     arr.length > 0
       ? (arr.length === 1 ? { [arr[0].id]: 'both' } : { [arr[0].id]: 'front', [arr[arr.length - 1].id]: 'rear' })
       : {},
@@ -305,7 +305,7 @@ function qpDequeue(arr) {
 
   if (isEmpty) {
     steps.push(qpBase('dequeue', arr,
-      `front == nullptr → Queue Underflow!`, [],
+      `front == nullptr → Queue Underflow!`, [20,21],
       {}, { frontId: null, rearId: null },
       `Queue Underflow — dequeue ล้มเหลว`, 'Underflow'));
     return steps;
@@ -313,7 +313,7 @@ function qpDequeue(arr) {
 
   const target = arr[0];
   steps.push(qpBase('dequeue', arr,
-    `temp = front; val = temp->data = ${target.value}`, [],
+    `temp = front; val = temp->data = ${target.value}`, [23,24],
     { [target.id]: 'peeked' },
     { frontId: target.id, rearId: arr[arr.length - 1].id, tempId: target.id }, undefined, 'อ่านค่า'));
 
@@ -321,7 +321,7 @@ function qpDequeue(arr) {
   steps.push(qpBase('dequeue', arr,
     nextNode
       ? `front = front->next (ไป ${nextNode.value})`
-      : `front = front->next (nullptr) — คิวเหลือ 1 ตัว`, [],
+      : `front = front->next (nullptr) — คิวเหลือ 1 ตัว`, [25],
     { [target.id]: 'removing' },
     {
       frontId: nextNode?.id || null,
@@ -334,7 +334,7 @@ function qpDequeue(arr) {
   let finalRoles, finalPointers;
   if (newArr.length === 0) {
     steps.push(qpBase('dequeue', arr,
-      `front == nullptr → rear = nullptr (คิวว่าง)`, [],
+      `front == nullptr → rear = nullptr (คิวว่าง)`, [26,27],
       { [target.id]: 'removing' },
       { frontId: null, rearId: null, tempId: target.id }, undefined, 'คิวว่าง'));
     finalRoles = {};
@@ -348,7 +348,7 @@ function qpDequeue(arr) {
   }
 
   steps.push(qpBase('dequeue', newArr,
-    `delete temp — ลบ ${target.value} สำเร็จ`, [],
+    `delete temp — ลบ ${target.value} สำเร็จ`, [28,29],
     finalRoles, finalPointers,
     `dequeue() → คืนค่า ${target.value} (เหลือ ${newArr.length} สมาชิก)`, 'เสร็จสิ้น'));
 
@@ -360,7 +360,7 @@ function qpFront(arr) {
   const isEmpty = arr.length === 0;
 
   steps.push(qpBase('front', arr,
-    `เริ่ม front() — ตรวจ empty`, [],
+    `เริ่ม front() — ตรวจ empty`, [19],
     arr.length > 0
       ? (arr.length === 1 ? { [arr[0].id]: 'both' } : { [arr[0].id]: 'front', [arr[arr.length - 1].id]: 'rear' })
       : {},
@@ -368,7 +368,7 @@ function qpFront(arr) {
 
   if (isEmpty) {
     steps.push(qpBase('front', arr,
-      `front == nullptr → Queue is empty`, [],
+      `front == nullptr → Queue is empty`, [20,21],
       {}, { frontId: null, rearId: null },
       `Queue Underflow — คิวว่าง`, 'Underflow'));
     return steps;
@@ -376,7 +376,7 @@ function qpFront(arr) {
 
   const target = arr[0];
   steps.push(qpBase('front', arr,
-    `คืน front->data = ${target.value}  (ไม่ได้ลบ แค่อ่านค่าหน้าสุด)`, [],
+    `คืน front->data = ${target.value}  (ไม่ได้ลบ แค่อ่านค่าหน้าสุด)`, [23],
     { [target.id]: 'peeked' },
     { frontId: target.id, rearId: arr[arr.length - 1].id },
     `front() → ${target.value}`, 'เสร็จสิ้น'));

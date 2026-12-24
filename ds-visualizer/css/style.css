@@ -595,3 +595,24 @@ input[type="range"]::-moz-range-thumb {
 .icon-sm { width: 16px; height: 16px; }
 .icon-md { width: 18px; height: 18px; }
 .icon-lg { width: 24px; height: 24px; }
+
+.layout-grid > *, .layout-stack > *, .card, .ops-panel { min-width: 0; }
+.code-panel-header, .app-header .container { flex-wrap: wrap; overflow-wrap: anywhere; }
+.code-block { max-height: min(56vh, 540px); font-size: 14px; }
+.code-line { width: max-content; min-width: 100%; }
+.code-line::before { color: #99a7bd; }
+.code-line.active::before { color: #ffd68b; font-weight: bold; }
+.btn, .input, .select, input[type=range] { min-height: 44px; }
+:focus-visible { outline: 3px solid #80ccff !important; outline-offset: 2px; }
+.viz-area { overflow: auto; }
+.viz-area > div { min-width: max-content; }
+.step-text, .console-line { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .viz-area, .code-block { padding: 12px; }
+  .input, .select { font-size: 16px; }
+  .code-panel-header .filename { display: none; }
+  .code-line { width: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

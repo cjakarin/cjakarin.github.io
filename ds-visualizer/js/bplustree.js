@@ -78,7 +78,7 @@ function bptFindLeaf(rootId, nodeMap, key) {
 function bptInsertSteps(rootId, nodeMap, value) {
   const steps = [];
 
-  steps.push(bptBase('init', `เริ่ม insert(${value}) ลง B+ Tree (order ${BPT_ORDER})`, [], nodeMap[rootId], nodeMap, {}, null, undefined, 'เริ่มต้น'));
+  steps.push(bptBase('init', `เริ่ม insert(${value}) ลง B+ Tree (order ${BPT_ORDER})`, [45], nodeMap[rootId], nodeMap, {}, null, undefined, 'เริ่มต้น'));
 
   // Step 1: Find the leaf node
   const path = [];
@@ -88,7 +88,7 @@ function bptInsertSteps(rootId, nodeMap, value) {
     let i = 0;
     while (i < current.keys.length && value >= current.keys[i]) i++;
     steps.push(bptBase('traverse',
-      `เปรียบเทียบ ${value} กับ keys [${current.keys.join(', ')}] → ไป child[${i}]`, [], nodeMap[rootId], nodeMap, { [current.id]: 'current' }, { nodeId: current.id, childIdx: i },
+      `เปรียบเทียบ ${value} กับ keys [${current.keys.join(', ')}] → ไป child[${i}]`, [23,24], nodeMap[rootId], nodeMap, { [current.id]: 'current' }, { nodeId: current.id, childIdx: i },
       undefined, 'traverse internal'));
     current = nodeMap[current.children[i]];
   }
@@ -99,25 +99,25 @@ function bptInsertSteps(rootId, nodeMap, value) {
   while (insertPos < leaf.keys.length && leaf.keys[insertPos] < value) insertPos++;
 
   if (leaf.keys.includes(value)) {
-    steps.push(bptBase('duplicate', `${value} มีอยู่แล้วใน leaf [${leaf.keys.join(', ')}] → ไม่ insert`, [], nodeMap[rootId], nodeMap, { [leaf.id]: 'found' }, null, `duplicate — skipped`, 'duplicate'));
+    steps.push(bptBase('duplicate', `${value} มีอยู่แล้วใน leaf [${leaf.keys.join(', ')}] → ไม่ insert`, [55], nodeMap[rootId], nodeMap, { [leaf.id]: 'found' }, null, `duplicate — skipped`, 'duplicate'));
     return steps;
   }
 
   leaf.keys.splice(insertPos, 0, value);
   steps.push(bptBase('insert-leaf',
-    `แทรก ${value} ลงใน leaf ที่ตำแหน่ง ${insertPos} → leaf = [${leaf.keys.join(', ')}]`, [], nodeMap[rootId], nodeMap, { [leaf.id]: 'new' }, { nodeId: leaf.id },
+    `แทรก ${value} ลงใน leaf ที่ตำแหน่ง ${insertPos} → leaf = [${leaf.keys.join(', ')}]`, [31,32], nodeMap[rootId], nodeMap, { [leaf.id]: 'new' }, { nodeId: leaf.id },
     `leaf = [${leaf.keys.join(', ')}]`,
     'insert into leaf'));
 
   // Step 3: Check if leaf needs splitting
   if (leaf.keys.length <= BPT_MAX_KEYS) {
-    steps.push(bptBase('done', `insert(${value}) เสร็จสิ้น — leaf ไม่เต็ม (มี ${leaf.keys.length}/${BPT_MAX_KEYS} keys)`, [], nodeMap[rootId], nodeMap, { [leaf.id]: 'found' }, null, undefined, 'เสร็จสิ้น'));
+    steps.push(bptBase('done', `insert(${value}) เสร็จสิ้น — leaf ไม่เต็ม (มี ${leaf.keys.length}/${BPT_MAX_KEYS} keys)`, [58], nodeMap[rootId], nodeMap, { [leaf.id]: 'found' }, null, undefined, 'เสร็จสิ้น'));
     return steps;
   }
 
   // Step 4: Split leaf node
   steps.push(bptBase('split-leaf-start',
-    `Leaf เต็ม! (${leaf.keys.length} > ${BPT_MAX_KEYS} keys) → ต้อง split`, [], nodeMap[rootId], nodeMap, { [leaf.id]: 'current' }, { nodeId: leaf.id },
+    `Leaf เต็ม! (${leaf.keys.length} > ${BPT_MAX_KEYS} keys) → ต้อง split`, [58], nodeMap[rootId], nodeMap, { [leaf.id]: 'current' }, { nodeId: leaf.id },
     undefined, 'leaf full — split'));
 
   const mid = Math.ceil(leaf.keys.length / 2);
@@ -134,7 +134,7 @@ function bptInsertSteps(rootId, nodeMap, value) {
   nodeMap[newLeafId] = newLeaf;
 
   steps.push(bptBase('split-leaf-done',
-    `Split leaf: left=[${leftKeys.join(', ')}], right=[${rightKeys.join(', ')}]  copy up key=${copyUpKey} ไป parent  (leaf เชื่อมกันด้วย linked list)`, [], nodeMap[rootId], nodeMap, { [leaf.id]: 'current', [newLeafId]: 'new' }, { nodeId: newLeafId },
+    `Split leaf: left=[${leftKeys.join(', ')}], right=[${rightKeys.join(', ')}]  copy up key=${copyUpKey} ไป parent  (leaf เชื่อมกันด้วย linked list)`, [63,64,66,67,69], nodeMap[rootId], nodeMap, { [leaf.id]: 'current', [newLeafId]: 'new' }, { nodeId: newLeafId },
     `left=[${leftKeys.join(', ')}] right=[${rightKeys.join(', ')}] copyUp=${copyUpKey}`,
     'leaf split done'));
 
@@ -156,7 +156,7 @@ function bptInsertIntoParent(rootId, nodeMap, leftChildId, key, rightChildId, pa
     nodeMap[newRootId] = newRoot;
 
     steps.push(bptBase('new-root',
-      `left child คือ root → สร้าง root ใหม่: keys=[${key}], children=[${nodeMap[leftChildId].keys.join('|')}, ${nodeMap[rightChildId].keys.join('|')}]`, [], nodeMap[newRootId], nodeMap, { [newRootId]: 'new' }, { nodeId: newRootId },
+      `left child คือ root → สร้าง root ใหม่: keys=[${key}], children=[${nodeMap[leftChildId].keys.join('|')}, ${nodeMap[rightChildId].keys.join('|')}]`, [95,96,97,98], nodeMap[newRootId], nodeMap, { [newRootId]: 'new' }, { nodeId: newRootId },
       `new root: [${key}]`,
       'new root'));
 
@@ -175,19 +175,19 @@ function bptInsertIntoParent(rootId, nodeMap, leftChildId, key, rightChildId, pa
   parent.children.splice(pos + 1, 0, rightChildId);
 
   steps.push(bptBase('insert-parent',
-    `แทรก key=${key} ลง parent ที่ตำแหน่ง ${pos} → parent keys=[${parent.keys.join(', ')}], children=${parent.children.length}`, [], nodeMap[rootId], nodeMap, { [parentId]: 'current' }, { nodeId: parentId },
+    `แทรก key=${key} ลง parent ที่ตำแหน่ง ${pos} → parent keys=[${parent.keys.join(', ')}], children=${parent.children.length}`, [39,40], nodeMap[rootId], nodeMap, { [parentId]: 'current' }, { nodeId: parentId },
     `parent keys=[${parent.keys.join(', ')}]`,
     'insert into parent'));
 
   // Check if parent needs splitting
   if (parent.keys.length <= BPT_MAX_KEYS) {
-    steps.push(bptBase('done', `insert เสร็จสิ้น — parent ไม่เต็ม`, [], nodeMap[rootId], nodeMap, { [parentId]: 'found' }, null, undefined, 'เสร็จสิ้น'));
+    steps.push(bptBase('done', `insert เสร็จสิ้น — parent ไม่เต็ม`, [106], nodeMap[rootId], nodeMap, { [parentId]: 'found' }, null, undefined, 'เสร็จสิ้น'));
     return { rootId, steps };
   }
 
   // Split internal node
   steps.push(bptBase('split-internal-start',
-    `Internal node เต็ม! (${parent.keys.length} > ${BPT_MAX_KEYS} keys) → ต้อง split`, [], nodeMap[rootId], nodeMap, { [parentId]: 'current' }, { nodeId: parentId },
+    `Internal node เต็ม! (${parent.keys.length} > ${BPT_MAX_KEYS} keys) → ต้อง split`, [106], nodeMap[rootId], nodeMap, { [parentId]: 'current' }, { nodeId: parentId },
     undefined, 'internal full — split'));
 
   const midIdx = Math.floor(parent.keys.length / 2);
@@ -206,7 +206,7 @@ function bptInsertIntoParent(rootId, nodeMap, leftChildId, key, rightChildId, pa
   nodeMap[newInternalId] = newInternal;
 
   steps.push(bptBase('split-internal-done',
-    `Split internal: left keys=[${leftKeys.join(', ')}], right keys=[${rightKeys.join(', ')}]  move up key=${moveUpKey} (ไม่ copy — key ถูกย้ายขึ้นไป)`, [], nodeMap[rootId], nodeMap, { [parentId]: 'current', [newInternalId]: 'new' }, { nodeId: newInternalId },
+    `Split internal: left keys=[${leftKeys.join(', ')}], right keys=[${rightKeys.join(', ')}]  move up key=${moveUpKey} (ไม่ copy — key ถูกย้ายขึ้นไป)`, [110,114,115,117,118], nodeMap[rootId], nodeMap, { [parentId]: 'current', [newInternalId]: 'new' }, { nodeId: newInternalId },
     `left=[${leftKeys.join(', ')}] right=[${rightKeys.join(', ')}] moveUp=${moveUpKey}`,
     'internal split done'));
 
